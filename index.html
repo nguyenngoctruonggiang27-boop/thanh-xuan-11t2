@@ -13,6 +13,14 @@
   </script>
   <link rel="icon" href="./logo.jpg?v=2" type="image/jpeg">
   <meta name="description" content="Sổ lưu niệm trực tuyến Thanh Xuân T2 2025-2028 - Lưu giữ trọn vẹn khoảnh khắc học đường, sơ đồ lớp 3D, album ảnh kỷ niệm, sự kiện và lưu bút.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Thanh Xuân T2 2025–2028 — Sổ Lưu Niệm Trực Tuyến">
+  <meta property="og:description" content="Lưu giữ trọn vẹn khoảnh khắc học đường, sơ đồ lớp 3D tương tác, album ảnh kỷ niệm, sự kiện và lưu bút lớp 11T2.">
+  <meta property="og:image" content="./logo.jpg?v=2">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Thanh Xuân T2 2025–2028 — Sổ Lưu Niệm Trực Tuyến">
+  <meta name="twitter:description" content="Sổ lưu niệm trực tuyến Thanh Xuân T2 2025-2028 — Sơ đồ lớp 3D &amp; Khoảnh khắc học đường.">
+  <meta name="twitter:image" content="./logo.jpg?v=2">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -71,7 +79,6 @@
         linear-gradient(90deg, rgba(60, 50, 70, 0.015) 1px, transparent 1px),
         linear-gradient(0deg, rgba(60, 50, 70, 0.015) 1px, transparent 1px) !important;
       background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px !important;
-      background-attachment: fixed;
       color: #3D314A;
       overflow-x: hidden;
       position: relative;
@@ -344,7 +351,6 @@
       height: 58px;
       position: relative;
       animation: ceilingFanSpin 1.8s linear infinite;
-      transform-style: preserve-3d;
     }
 
     /* 2. TƯỜNG TRÁI & TƯỜNG PHẢI PHỐI CẢNH */
@@ -603,6 +609,7 @@
       margin-right: auto;
       transition: transform 0.32s ease, opacity 0.32s ease;
       position: relative;
+      contain: layout style;
     }
 
     .long-desk-3d-wrapper {
@@ -610,6 +617,7 @@
       padding-top: 26px;
       transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
       z-index: 20;
+      contain: layout style;
     }
     @media (hover: hover) and (pointer: fine) {
       .long-desk-3d-wrapper:hover {
@@ -1414,18 +1422,100 @@
       display: block !important;
     }
     @keyframes classroomStageFadeSettle {
-      0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
+      0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(1.03); }
       100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
     #section-map.mode-classroom.is-flying #classroomStage3D {
-      animation: classroomStageFadeSettle 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: classroomStageFadeSettle 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes wallPortalReturnSettle {
+      0% { opacity: 0.2; transform: scale(0.96); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    #section-map.mode-wall.is-flying #wallHudOverlay {
+      animation: wallPortalReturnSettle 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Màn sương thơ mộng chuyển cảnh Wall <-> Classroom (~0.9s) */
+    .portal-mist-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(1.05);
+      background: radial-gradient(circle at 50% 45%, #FFFFFF 0%, #FFFDF9 56%, #FFF5F7 100%);
+      transition: opacity 0.42s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .portal-mist-overlay.is-active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Tối ưu GPU cho Intel HD 4600: Dừng quạt khi ẩn tab, mở modal/thẻ bàn hoặc bật Siêu mượt */
+    body.has-desk-card-open .ceiling-fan-spin,
+    body.has-desk-card-open .orange-fan-blades,
+    body.has-modal-open .ceiling-fan-spin,
+    body.has-modal-open .orange-fan-blades,
+    body.ultra-smooth-gpu .ceiling-fan-spin,
+    body.ultra-smooth-gpu .orange-fan-blades,
+    body.is-page-hidden .ceiling-fan-spin,
+    body.is-page-hidden .orange-fan-blades {
+      animation-play-state: paused !important;
+    }
+
+    body.ultra-smooth-gpu .classroom-wall-frame,
+    body.ultra-smooth-gpu .wall-portal-surface,
+    body.ultra-smooth-gpu .desk-memory-card-3d {
+      will-change: auto;
+    }
+
+    /* Spotlight trên Mobile khi focus bàn ở scale(1) */
+    .seat-slot-3d.is-mobile-spotlight,
+    .teacher-desk-3d-box.is-mobile-spotlight {
+      box-shadow: 0 0 0 3px #FF8FAB, 0 0 22px rgba(224, 87, 128, 0.55) !important;
+      border-radius: 12px;
+      transform: scale(1.04);
+      z-index: 45 !important;
+    }
+
+    /* Lật mặt sau Polaroid */
+    .polaroid-flip-scene {
+      perspective: 900px;
+    }
+    .polaroid-flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .polaroid-flip-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .polaroid-flip-front,
+    .polaroid-flip-back {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .polaroid-flip-back {
+      position: absolute;
+      inset: 0;
+      transform: rotateY(180deg);
+      background: linear-gradient(160deg, #FFFDF9 0%, #FFF5F7 100%);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px dashed #F9A8D4;
     }
 
     /* 3. KHỐI CAMERA PHÒNG HỌC THỐNG NHẤT */
     .classroom-camera-rig {
       position: relative;
       width: 100%;
-      transform-style: preserve-3d;
       backface-visibility: hidden;
       will-change: transform;
       transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
@@ -1632,7 +1722,6 @@
       background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 32px 32px, 32px 32px;
       padding: 16px 20px 48px;
       transition: transform 0.45s cubic-bezier(0.25, 1, 0.5, 1);
-      transform-style: preserve-3d;
       will-change: transform;
     }
 
@@ -1700,7 +1789,6 @@
         transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
         box-shadow 0.4s ease,
         border-color 0.3s ease;
-      transform-style: preserve-3d;
       will-change: transform;
       z-index: 10;
     }
@@ -1984,14 +2072,13 @@
       background: #E05780;
     }
 
-    /* Skeleton shimmer loading cho Album & Gallery */
+    /* Skeleton shimmer loading cho Album & Gallery (chỉ dùng opacity thuần GPU) */
     @keyframes skeletonShimmer {
-      0% { background-position: -200% 0; }
-      100% { background-position: 200% 0; }
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
     }
     .skeleton-shimmer {
-      background: linear-gradient(90deg, #FDF2F8 25%, #FCE7F3 50%, #FDF2F8 75%);
-      background-size: 200% 100%;
+      background: #FCE7F3;
       animation: skeletonShimmer 1.35s ease-in-out infinite;
     }
 
@@ -2177,8 +2264,8 @@
       to { transform: rotate(0deg); }
     }
     @keyframes introCorePulse {
-      0%, 100% { box-shadow: 0 0 26px rgba(255, 143, 171, 0.45), inset 0 2px 10px rgba(255, 255, 255, 0.35); }
-      50% { box-shadow: 0 0 42px rgba(200, 231, 255, 0.65), inset 0 2px 14px rgba(255, 255, 255, 0.5); }
+      0%, 100% { transform: scale(1); opacity: 0.94; }
+      50% { transform: scale(1.035); opacity: 1; }
     }
 
     .intro-start-stage {
@@ -2223,6 +2310,7 @@
       gap: 2px;
       cursor: pointer;
       touch-action: manipulation;
+      box-shadow: 0 0 28px rgba(255, 143, 171, 0.45), inset 0 2px 10px rgba(255, 255, 255, 0.35);
       animation: introCorePulse 2.6s ease-in-out infinite;
       transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
       z-index: 5;
@@ -2509,12 +2597,12 @@
         </div>
       </div>
 
-      <!-- ĐỒNG HỒ ĐẾM NGƯỢC THPT QUỐC GIA 2028 -->
-      <div class="bg-white/90 rounded-3xl p-6 border-2 border-dashed border-pastel-blueDark shadow-soft flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden mb-8">
+      <!-- ĐỒNG HỒ ĐẾM NGƯỢC ĐA MỐC THANH XUÂN -->
+      <div onclick="cycleCountdownMilestone()" title="Bấm để chuyển mốc đếm ngược" class="bg-white/90 rounded-3xl p-6 border-2 border-dashed border-pastel-blueDark shadow-soft flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden mb-8 cursor-pointer hover:border-pastel-pinkDark transition">
         <div class="washi-tape washi-blue"></div>
         <div>
-          <h3 class="font-hand text-2xl font-bold text-pastel-ink">⏳ Hẹn giờ Thanh Xuân</h3>
-          <p class="text-sm text-pastel-muted mt-1">Đếm ngược đến Kỳ thi THPT Quốc Gia 2028</p>
+          <h3 id="homeCountdownTitle" class="font-hand text-2xl font-bold text-pastel-ink">⏳ Hẹn giờ Thanh Xuân</h3>
+          <p id="homeCountdownDesc" class="text-sm text-pastel-muted mt-1">Đếm ngược đến Kỳ thi THPT Quốc Gia 2028 • Bấm để đổi mốc</p>
         </div>
         <div class="flex gap-2 sm:gap-3 text-center">
           <div class="bg-pastel-blue/30 rounded-xl p-3 w-16 sm:w-20 border border-blue-100"><span id="cdDays" data-cd="days" class="block font-hand text-2xl sm:text-3xl font-bold text-sky-700">00</span><span class="text-[10px] font-bold uppercase text-sky-900">Ngày</span></div>
@@ -2817,10 +2905,10 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="openScrapbookSection('gallery')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 border border-pink-200 text-xs font-bold text-pastel-ink shadow-xs transition flex items-center gap-1.5">
+            <button onclick="openScrapbookSection('gallery')" class="hidden md:inline-flex px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 border border-pink-200 text-xs font-bold text-pastel-ink shadow-xs transition items-center gap-1.5">
               <span>📸</span> <span>Thư viện</span>
             </button>
-            <button onclick="openScrapbookSection('albums')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 border border-amber-200 text-xs font-bold text-amber-950 shadow-xs transition flex items-center gap-1.5">
+            <button onclick="openScrapbookSection('albums')" class="hidden md:inline-flex px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 border border-amber-200 text-xs font-bold text-amber-950 shadow-xs transition items-center gap-1.5">
               <span>📔</span> <span>Album</span>
             </button>
             <button type="button" onclick="replayIntroBootScreen()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-purple-50 border border-purple-200 text-xs font-bold text-purple-900 shadow-xs transition flex items-center gap-1.5" title="Xem lại màn hình Intro khởi động">
@@ -2851,6 +2939,18 @@
             <button id="btnToggleClassroom2DMode" type="button" onclick="toggleClassroom2DMode()" class="px-3.5 py-2 rounded-full bg-white hover:bg-pastel-blue/50 text-pastel-ink font-bold text-xs border-2 border-sky-200 shadow-sm transition flex items-center gap-1.5" title="Chuyển nhanh chế độ hiển thị 2D phẳng / 3D">
               <span>📐</span> <span>Chế độ: 3D</span>
             </button>
+            <button id="btnToggleUltraSmooth" type="button" onclick="toggleUltraSmoothMode()" class="px-3.5 py-2 rounded-full bg-emerald-500 text-white font-bold text-xs border-2 border-emerald-600 shadow-sm transition flex items-center gap-1.5" title="Tối ưu hiệu năng GPU cho máy văn phòng / Intel HD 4600">
+              <span>⚡</span> <span>Siêu mượt: BẬT</span>
+            </button>
+            <div class="relative inline-block text-left">
+              <div class="flex items-center bg-white border-2 border-pink-200 rounded-full px-3 py-1.5 shadow-sm focus-within:border-pastel-pinkDeep">
+                <span class="text-xs mr-1.5">🔍</span>
+                <input id="classroomSeatSearchInput" type="text" placeholder="Tìm bạn / Chỗ ngồi..." autocomplete="off"
+                       oninput="handleClassroomSeatSearch(this.value)" onfocus="handleClassroomSeatSearch(this.value)"
+                       class="bg-transparent text-xs font-bold text-pastel-ink outline-none w-36 sm:w-44">
+              </div>
+              <div id="classroomSeatSearchResults" class="hidden absolute left-0 right-0 mt-1.5 bg-white rounded-2xl border-2 border-pink-200 shadow-xl max-h-60 overflow-y-auto z-50 p-1.5 text-left"></div>
+            </div>
 
             <div id="mapAdminToolbar" class="hidden flex-wrap items-center justify-center gap-2 pl-2 border-l-2 border-dashed border-pink-300">
               <button id="btnToggleEditMode" onclick="toggleMapManageMode()" class="px-3.5 py-2 rounded-full bg-pastel-lavender hover:bg-purple-300 text-pastel-ink font-bold text-xs border-2 border-purple-300 shadow-sm transition flex items-center gap-1.5">
@@ -2905,13 +3005,13 @@
                   </div>
                 </div>
 
-                <div class="wall-pinned-card bg-amber-50/90 border-amber-200 p-3 rounded-2xl">
+                <div id="wallCountdownCard" onclick="cycleCountdownMilestone()" title="Bấm để chuyển mốc đếm ngược của lớp 11T2" class="wall-pinned-card bg-amber-50/90 border-amber-200 p-3 rounded-2xl cursor-pointer hover:border-amber-400 transition">
                   <div class="wall-pin-thumbtack"></div>
-                  <div class="flex items-center justify-between mb-1.5">
-                    <span class="font-hand text-sm font-bold text-amber-950 flex items-center gap-1">
+                  <div class="flex items-center justify-between mb-1.5 gap-1">
+                    <span id="wallCountdownTitle" class="font-hand text-sm font-bold text-amber-950 flex items-center gap-1 truncate">
                       <span>⏳</span> Hẹn Giờ Thanh Xuân
                     </span>
-                    <span class="text-[9px] px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900 font-bold">THPT 2028</span>
+                    <span id="wallCountdownBadge" class="text-[9px] px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900 font-bold shrink-0">THPT 2028 ↻</span>
                   </div>
                   <div class="grid grid-cols-4 gap-1.5 text-center">
                     <div class="bg-white/95 rounded-lg p-1 border border-amber-200">
@@ -2942,6 +3042,18 @@
                     <span id="wallStatGuestbookCount" data-stat="guestbook" class="font-hand text-lg font-bold text-pastel-pinkDeep">0</span>
                   </div>
                   <p class="text-[10.5px] text-pastel-muted mt-0.5">Viết lời nhắn gửi cho tập thể lớp ➔</p>
+                </div>
+
+                <!-- Radar Sinh nhật sắp tới (14 ngày) -->
+                <div id="wallBirthdayRadarCard" class="hidden wall-pinned-card bg-pink-50/95 border-pink-200 p-3 rounded-2xl">
+                  <div class="wall-pin-thumbtack"></div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="font-hand text-sm font-bold text-pastel-pinkDeep flex items-center gap-1">
+                      <span>🎂</span> Sinh nhật sắp tới
+                    </span>
+                    <span class="text-[9px] px-2 py-0.5 rounded-full bg-pink-200/80 text-pink-950 font-bold">14 ngày</span>
+                  </div>
+                  <div id="wallBirthdayRadarList" class="space-y-1.5"></div>
                 </div>
               </div>
 
@@ -3057,7 +3169,7 @@
             </div>
 
             <!-- Thanh nút điều hướng nhanh dưới chân bảng -->
-            <div id="boardQuickNavPills" class="board-quick-nav-pills flex flex-wrap items-center justify-center gap-2 pt-4">
+            <div id="boardQuickNavPills" class="board-quick-nav-pills hidden md:flex flex-wrap items-center justify-center gap-2 pt-4">
               <button onclick="openScrapbookSection('gallery')" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-rose-50 border border-pink-200 text-pastel-ink font-bold text-xs shadow-sm transition flex items-center gap-1.5">
                 <span>📸</span> <span>Thư viện ảnh (<span id="wallStatPhotosCount" data-stat="photos">0</span>)</span>
               </button>
@@ -3179,6 +3291,7 @@
                       </div>
                       <div class="flex items-center justify-between text-[7.5px] sm:text-[9px] text-emerald-300/60 font-mono px-1">
                         <span>🏛️ Thanh Xuân Rực Rỡ</span>
+                        <button id="btnEditChalkboardNotice" type="button" onclick="openChalkboardEditModal(event)" class="hidden px-2 py-0.5 rounded-full bg-emerald-800/85 hover:bg-emerald-700 text-amber-200 border border-emerald-400/50 text-[8.5px] sm:text-[10px] font-sans font-bold transition pointer-events-auto">✏️ Sửa bảng</button>
                         <span>48 Thành Viên 11T2</span>
                       </div>
                     </div>
@@ -3303,6 +3416,9 @@
             <span id="deskCardRoleBadge" class="hidden px-2.5 py-0.5 rounded-full bg-pastel-butter text-amber-900 font-bold text-xs border border-amber-300"></span>
           </div>
           <div class="flex items-center gap-1.5">
+            <button id="btnDownloadDeskStory" type="button" onclick="downloadDeskStoryPng()" class="px-2.5 py-1.5 rounded-xl bg-pastel-butter hover:bg-amber-200 text-amber-950 font-bold text-xs border border-amber-300 shadow-xs transition">
+              📸 Tải ảnh Story (9:16)
+            </button>
             <button id="btnOpenEditFromCard" onclick="openDeskEditModal(currentFocusedDeskId)" class="hidden px-3 py-1.5 rounded-xl bg-pastel-lavender hover:bg-purple-300 text-pastel-ink font-bold text-xs border border-purple-300 shadow-xs transition">
               ✏️ Sửa chỗ ngồi / bàn này
             </button>
@@ -3370,6 +3486,29 @@
           </div>
         </div>
 
+        <!-- Khu vực Nhét thư giấu trong hộc bàn -->
+        <div id="deskSecretNotesSection" class="mt-4 pt-3 border-t border-dashed border-pink-200 space-y-2.5 text-left">
+          <div class="flex items-center justify-between">
+            <span class="font-hand text-sm font-bold text-pastel-ink flex items-center gap-1.5">
+              <span>💌</span> Thư giấu trong hộc bàn <span id="deskNotesCountBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-pink-100 text-pastel-pinkDeep font-sans font-bold">0</span>
+            </span>
+          </div>
+          <div id="deskNotesList" class="space-y-1.5 max-h-32 overflow-y-auto pr-1"></div>
+          <div class="flex flex-col sm:flex-row gap-1.5 pt-1">
+            <select id="deskNoteStickerSelect" class="px-2 py-1.5 rounded-xl bg-white border border-pink-200 text-xs font-bold shrink-0">
+              <option value="💌">💌</option>
+              <option value="🌸">🌸</option>
+              <option value="🍭">🍭</option>
+              <option value="⭐">⭐</option>
+              <option value="🫶">🫶</option>
+            </select>
+            <input id="deskNoteMessageInput" type="text" maxlength="160" placeholder="Nhét lời nhắn bí mật vào hộc bàn này..." class="flex-1 px-3 py-1.5 rounded-xl bg-white border border-pink-200 text-xs font-semibold">
+            <button type="button" onclick="submitDeskNote()" class="px-3 py-1.5 rounded-xl bg-pastel-pinkDeep hover:bg-pink-600 text-white text-xs font-bold shadow-xs transition shrink-0">
+              Gửi thư
+            </button>
+          </div>
+        </div>
+
       </div>
 
       <!-- 2. KHUNG ĐIỀU HƯỚNG ĐỘC LẬP NẰM TRỰC DIỆN MÀN HÌNH (PHẲNG 0 ĐỘ - KHÔNG NGHIÊNG) -->
@@ -3399,16 +3538,30 @@
        ============================================================================ -->
   <div id="lofiRadioWrapper" class="fixed bottom-6 left-6 z-40">
     <!-- Bảng chọn bài hát (Playlist Menu) -->
-    <div id="radioPlaylistMenu" class="hidden mb-3 w-72 sm:w-80 bg-white/95 backdrop-blur-xl rounded-3xl p-4 border-2 border-pink-200 shadow-polaroid space-y-2.5">
+    <div id="radioPlaylistMenu" class="hidden mb-3 w-72 sm:w-80 bg-white/95 rounded-3xl p-4 border-2 border-pink-200 shadow-polaroid space-y-2.5">
       <div class="flex items-center justify-between border-b border-dashed border-pink-200 pb-2">
         <span class="font-hand text-base font-bold text-pastel-ink flex items-center gap-1.5">🎶 Danh sách nhạc T2</span>
         <button onclick="toggleRadioPlaylist(event)" class="w-6 h-6 rounded-full bg-pastel-pink/50 hover:bg-pastel-pink text-pastel-ink text-xs font-bold flex items-center justify-center transition">✕</button>
       </div>
-      <div id="radioPlaylistItems" class="space-y-1.5 max-h-60 overflow-y-auto pr-1"></div>
+      <div id="radioPlaylistItems" class="space-y-1.5 max-h-52 overflow-y-auto pr-1"></div>
+      <div class="pt-2 border-t border-dashed border-pink-200 space-y-2">
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-[10px] font-bold text-pastel-muted">
+            <span>⏯️ Tiến trình</span>
+            <span id="radioTimeDisplay">0:00 / 0:00</span>
+          </div>
+          <input id="radioSeekBar" type="range" min="0" max="100" value="0" step="0.1" oninput="handleRadioSeek(this.value)" class="w-full accent-pink-500 cursor-pointer h-1.5">
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs" title="Âm lượng">🔊</span>
+          <input id="radioVolumeSlider" type="range" min="0" max="1" value="0.5" step="0.02" oninput="handleRadioVolumeChange(this.value)" class="flex-1 accent-pink-500 cursor-pointer h-1.5">
+          <span id="radioVolumePct" class="text-[10px] font-mono font-bold text-pastel-muted w-8 text-right">50%</span>
+        </div>
+      </div>
     </div>
 
     <!-- Thanh điều khiển Radio chính (mặc định is-compact trên < 768px) -->
-    <div id="lofiRadio" class="is-compact flex items-center gap-3 bg-white/95 backdrop-blur-xl px-4 py-3 rounded-full border-2 border-pink-200 shadow-polaroid hover:shadow-polaroidHover transition-all">
+    <div id="lofiRadio" class="is-compact flex items-center gap-3 bg-white/95 px-4 py-3 rounded-full border-2 border-pink-200 shadow-polaroid hover:shadow-polaroidHover transition-all">
       <!-- Đĩa than Play/Pause -->
       <div id="radioDiskWrap" class="relative w-12 h-12 flex items-center justify-center cursor-pointer group shrink-0" onclick="toggleMusic(event)" title="Phát / Tạm dừng">
         <div id="diskIcon" class="absolute inset-0 rounded-full bg-gradient-to-tr from-gray-800 to-gray-950 flex items-center justify-center border-4 border-gray-100 shadow-sm animate-spin-slow" style="animation-play-state: paused;">
@@ -3444,6 +3597,7 @@
       <audio id="bgMusicAudio" preload="auto" crossorigin="anonymous">
         <source src="./hoanchinh.mp3?v=2" type="audio/mpeg">
       </audio>
+      <audio id="eventMusicAudio" preload="none"></audio>
     </div>
   </div>
 
@@ -3696,6 +3850,7 @@
             <p id="lightboxUploader"></p>
             <p id="lightboxDate"></p>
           </div>
+          <div id="lightboxReactionsBar" class="flex flex-wrap items-center gap-1.5 pt-2"></div>
         </div>
 
         <div class="space-y-2 border-t border-pink-200 pt-3 sm:pt-4">
@@ -3718,6 +3873,25 @@
     </div>
   </div>
 
+  <div id="portalMistOverlay" class="portal-mist-overlay" aria-hidden="true"></div>
+
+  <div id="chalkboardEditModal" onclick="closeChalkboardEditModal()" class="fixed inset-0 z-[110] hidden modal-flex-host bg-black/60 backdrop-blur-xs items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-[#FFFDF9] w-full max-w-md rounded-3xl p-6 border-2 border-emerald-300 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-hand text-2xl font-bold text-pastel-ink">🟩 Sửa Bảng Xanh Đầu Lớp</h3>
+        <button type="button" onclick="closeChalkboardEditModal()" class="w-8 h-8 rounded-full bg-emerald-100 hover:bg-emerald-200 font-bold text-sm">✕</button>
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1 text-pastel-ink">Thông báo / Lời nhắc trên mặt bảng *</label>
+        <input id="chalkboardNoticeInput" type="text" maxlength="120" placeholder="VD: Đoàn kết - Tự tin - Cháy hết mình cùng Thanh Xuân!" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 text-sm font-semibold">
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeChalkboardEditModal()" class="px-4 py-2 rounded-xl bg-white text-xs font-bold border border-gray-200">Hủy</button>
+        <button type="button" onclick="submitChalkboardNotice()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Lưu lên bảng</button>
+      </div>
+    </div>
+  </div>
+
   <!-- OTHER MODALS (Z-INDEX 110 & 130 ĐỂ LUÔN NỔI TRÊN SỔ LƯU NIỆM) -->
   <div id="createAlbumModal" onclick="closeCreateAlbumModal()" class="fixed inset-0 z-[110] hidden modal-flex-host bg-black/60 backdrop-blur-xs items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-[#FFFDF9] w-full max-w-md rounded-3xl p-6 border-2 border-pink-200 shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto overscroll-contain">
@@ -3736,6 +3910,7 @@
       <div><label class="block text-xs font-bold mb-1">Tên sự kiện *</label><input id="eventTitleInput" type="text" class="w-full px-3 py-2 border border-blue-200 rounded-xl text-sm"></div>
       <div class="grid grid-cols-2 gap-3"><div><label class="block text-xs font-bold mb-1">Ngày</label><input id="eventDateInput" type="date" class="w-full px-3 py-2 border border-blue-200 rounded-xl text-sm"></div><div><label class="block text-xs font-bold mb-1">Album liên kết</label><select id="eventAlbumSelect" class="w-full px-3 py-2 border border-blue-200 rounded-xl text-sm"></select></div></div>
       <div><label class="block text-xs font-bold mb-1">Địa điểm</label><input id="eventLocationInput" type="text" class="w-full px-3 py-2 border border-blue-200 rounded-xl text-sm"></div>
+      <div><label class="block text-xs font-bold mb-1">Link nhạc kỷ niệm (MP3 tùy chọn)</label><input id="eventMusicUrlInput" type="url" placeholder="https://... (tùy chọn)" class="w-full px-3 py-2 border border-blue-200 rounded-xl text-sm"></div>
       <div><label class="block text-xs font-bold mb-1">Mô tả ngắn</label><textarea id="eventDescInput" rows="3" class="w-full p-3 border border-blue-200 rounded-xl text-sm"></textarea></div>
       <div class="flex justify-end gap-2"><button onclick="closeEventModal()" class="px-4 py-2 rounded-xl bg-white text-xs font-bold border border-gray-200">Hủy</button><button onclick="submitEventForm()" class="px-5 py-2 rounded-xl bg-pastel-pinkDeep text-white text-xs font-bold">Lưu Sự Kiện</button></div>
     </div>
@@ -3818,10 +3993,63 @@
     let isTransitioningPortal = false;
     let isClassroomRenderDirty = true;
     let isClassroom2DMode = localStorage.getItem("tx11t2_classroom_view_mode") === "2d";
+    let isUltraSmoothMode = localStorage.getItem("tx11t2_ultra_smooth") !== "0";
+    let pendingFocusDeskIdAfterPortal = null;
+    let deskNotesMap = {};
+    let isDeskNotesTableReady = false;
+    let contentReactionsMap = {};
+    let isReactionsTableReady = false;
+    let currentPlayingEventId = null;
+    let radioTargetVolume = Math.max(0, Math.min(1, parseFloat(localStorage.getItem("tx11t2_radio_volume_v1") || "0.5") || 0.5));
+    let radioFadeRafId = null;
     let geometrySyncRafId = null;
     let sfxAudioCtx = null;
     let cachedAudioBars = null;
     let pendingAudioUnlockHandler = null;
+
+    const DESK_NOTES_LOCAL_KEY = "tx11t2_desk_notes_v1";
+    const REACTIONS_LOCAL_KEY = "tx11t2_reactions_v1";
+    const EVENT_MUSIC_LOCAL_KEY = "tx11t2_event_music_v1";
+    const CHALKBOARD_LOCAL_KEY = "tx11t2_chalkboard_notice_v1";
+
+    function isSeatDeskId(id) {
+      return /^desk-\d+-\d+$/.test(String(id || ""));
+    }
+
+    function syncBodyModalOpenClass() {
+      const drawerOpen = Boolean(document.getElementById("scrapbookDrawer")?.classList.contains("active"));
+      const modalIds = ["confirmModal", "lightboxModal", "createAlbumModal", "eventModal", "memberModal", "authModal", "deskEditModal", "chalkboardEditModal"];
+      const anyModalOpen = drawerOpen || modalIds.some(id => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains("hidden");
+      });
+      document.body.classList.toggle("has-modal-open", anyModalOpen);
+    }
+
+    function applyUltraSmoothModeUI() {
+      document.body.classList.toggle("ultra-smooth-gpu", isUltraSmoothMode);
+      const btn = document.getElementById("btnToggleUltraSmooth");
+      if (btn) {
+        btn.innerHTML = isUltraSmoothMode
+          ? `<span>⚡</span> <span>Siêu mượt: BẬT</span>`
+          : `<span>⚡</span> <span>Siêu mượt: TẮT</span>`;
+        btn.className = isUltraSmoothMode
+          ? "px-3.5 py-2 rounded-full bg-emerald-500 text-white font-bold text-xs border-2 border-emerald-600 shadow-sm transition flex items-center gap-1.5"
+          : "px-3.5 py-2 rounded-full bg-white hover:bg-emerald-50 text-pastel-ink font-bold text-xs border-2 border-emerald-200 shadow-sm transition flex items-center gap-1.5";
+      }
+    }
+
+    function toggleUltraSmoothMode() {
+      isUltraSmoothMode = !isUltraSmoothMode;
+      try { localStorage.setItem("tx11t2_ultra_smooth", isUltraSmoothMode ? "1" : "0"); } catch (e) {}
+      applyUltraSmoothModeUI();
+      if (isUltraSmoothMode) {
+        document.querySelectorAll(".perspective-row-wrap").forEach(rowEl => {
+          rowEl.style.transform = "none";
+        });
+      }
+      showToast(isUltraSmoothMode ? "⚡ Đã bật chế độ Siêu mượt (tối ưu GPU 60fps)!" : "✨ Đã tắt chế độ Siêu mượt (bật hiệu ứng quạt & parallax).", "info");
+    }
 
     function setElementFlexVisible(elOrId, visible) {
       const el = typeof elOrId === "string" ? document.getElementById(elOrId) : elOrId;
@@ -3830,6 +4058,7 @@
       if (visible) {
         el.classList.add("modal-flex-host");
       }
+      syncBodyModalOpenClass();
     }
 
     function getSafeDevicePixelRatio() {
@@ -4545,6 +4774,8 @@
         const { data: dbG } = await supabaseClient.from("guestbook_entries").select("*").order("created_at", { ascending: false }); if(dbG) guestbookData = dbG;
 
         await syncClassroomDesksFromSupabase();
+        await syncDeskNotesFromSupabase();
+        await syncReactionsFromSupabase();
 
         isDbConnected = true;
         isInitialDataLoading = false;
@@ -4960,6 +5191,7 @@
       if (drawer) {
         drawer.classList.add("active");
       }
+      syncBodyModalOpenClass();
 
       // Cuộn lên đầu body của drawer
       const drawerBody = document.getElementById("scrapbookDrawerBody");
@@ -4977,6 +5209,7 @@
       if (drawer) {
         drawer.classList.remove("active");
       }
+      syncBodyModalOpenClass();
       updateMobileBottomNavActive();
     }
 
@@ -5104,41 +5337,52 @@
       const mapSection = document.getElementById("section-map");
       const viewport = document.getElementById("classroomViewport3D");
       const wallOverlay = document.getElementById("wallHudOverlay");
+      const mistOverlay = document.getElementById("portalMistOverlay");
 
-      if (viewport) viewport.scrollTop = 0;
+      if (mapSection) mapSection.classList.add("is-flying");
+      if (mistOverlay) mistOverlay.classList.add("is-active");
 
-      if (mapSection) {
-        mapSection.classList.add("is-flying");
-        mapSection.classList.remove("mode-wall");
-        mapSection.classList.add("mode-classroom");
-      }
-      if (viewport) {
-        viewport.classList.remove("mode-wall");
-        viewport.classList.add("mode-classroom");
-      }
-      if (wallOverlay) {
-        wallOverlay.setAttribute("aria-hidden", "true");
-      }
+      setTimeout(() => {
+        if (viewport) viewport.scrollTop = 0;
 
-      currentAppMode = "classroom";
-      currentSection = "map";
-      updateMobileBottomNavActive();
+        if (mapSection) {
+          mapSection.classList.remove("mode-wall");
+          mapSection.classList.add("mode-classroom");
+        }
+        if (viewport) {
+          viewport.classList.remove("mode-wall");
+          viewport.classList.add("mode-classroom");
+        }
+        if (wallOverlay) {
+          wallOverlay.setAttribute("aria-hidden", "true");
+        }
 
-      // Wake up Stage 3D và render ngay nếu dữ liệu có thay đổi trong lúc ngủ đông
-      if (isClassroomRenderDirty) {
-        renderMapSection();
-      }
+        currentAppMode = "classroom";
+        currentSection = "map";
+        updateMobileBottomNavActive();
 
-      requestAnimationFrame(() => {
-        syncWallAndBoardGeometry(false);
-      });
+        if (isClassroomRenderDirty) {
+          renderMapSection();
+        }
 
-      updateClassroomDynamicIsland(null, "11T2 • Góc nhìn 2 dãy từ cuối lớp");
+        requestAnimationFrame(() => {
+          syncWallAndBoardGeometry(false);
+        });
+
+        updateClassroomDynamicIsland(null, "11T2 • Góc nhìn 2 dãy từ cuối lớp");
+
+        if (mistOverlay) mistOverlay.classList.remove("is-active");
+      }, 400);
 
       setTimeout(() => {
         isTransitioningPortal = false;
         if (mapSection) mapSection.classList.remove("is-flying");
-      }, 380);
+        if (pendingFocusDeskIdAfterPortal) {
+          const targetDesk = pendingFocusDeskIdAfterPortal;
+          pendingFocusDeskIdAfterPortal = null;
+          focusCameraOnDesk(targetDesk);
+        }
+      }, 900);
     }
 
     function returnToWallPortal(targetSection = "home") {
@@ -5159,31 +5403,38 @@
       const mapSection = document.getElementById("section-map");
       const viewport = document.getElementById("classroomViewport3D");
       const wallOverlay = document.getElementById("wallHudOverlay");
+      const mistOverlay = document.getElementById("portalMistOverlay");
 
-      if (viewport) viewport.scrollTop = 0;
+      if (mapSection) mapSection.classList.add("is-flying");
+      if (mistOverlay) mistOverlay.classList.add("is-active");
 
-      if (mapSection) {
-        mapSection.classList.add("is-flying");
-        mapSection.classList.remove("mode-classroom");
-        mapSection.classList.add("mode-wall");
-      }
-      if (viewport) {
-        viewport.classList.remove("mode-classroom");
-        viewport.classList.add("mode-wall");
-      }
-      if (wallOverlay) {
-        wallOverlay.setAttribute("aria-hidden", "false");
-      }
+      setTimeout(() => {
+        if (viewport) viewport.scrollTop = 0;
 
-      currentAppMode = "wall";
-      currentSection = "home";
-      updateMobileBottomNavActive();
+        if (mapSection) {
+          mapSection.classList.remove("mode-classroom");
+          mapSection.classList.add("mode-wall");
+        }
+        if (viewport) {
+          viewport.classList.remove("mode-classroom");
+          viewport.classList.add("mode-wall");
+        }
+        if (wallOverlay) {
+          wallOverlay.setAttribute("aria-hidden", "false");
+        }
 
-      requestAnimationFrame(() => {
-        syncWallAndBoardGeometry(false);
-      });
+        currentAppMode = "wall";
+        currentSection = "home";
+        updateMobileBottomNavActive();
 
-      updateClassroomDynamicIsland(null, "11T2 • Bức Tường Kỷ Niệm");
+        requestAnimationFrame(() => {
+          syncWallAndBoardGeometry(false);
+        });
+
+        updateClassroomDynamicIsland(null, "11T2 • Bức Tường Kỷ Niệm");
+
+        if (mistOverlay) mistOverlay.classList.remove("is-active");
+      }, 400);
 
       setTimeout(() => {
         isTransitioningPortal = false;
@@ -5191,7 +5442,7 @@
         if (targetSection && targetSection !== "home") {
           openScrapbookSection(targetSection);
         }
-      }, 260);
+      }, 900);
     }
 
     function initDroneWallCameraState() {
@@ -5214,6 +5465,7 @@
       }
 
       applyClassroom2DModeUI();
+      applyUltraSmoothModeUI();
       updateMobileBottomNavActive();
 
       requestAnimationFrame(() => {
@@ -5234,7 +5486,7 @@
       if (window.matchMedia("(max-width: 768px)").matches || !window.matchMedia("(hover: hover)").matches) return;
 
       surface.addEventListener("mousemove", (e) => {
-        if (currentAppMode !== "wall" || isTransitioningPortal) return;
+        if (isUltraSmoothMode || document.hidden || currentAppMode !== "wall" || isTransitioningPortal) return;
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         const rect = surface.getBoundingClientRect();
         const relX = (e.clientX - rect.left) / rect.width - 0.5;
@@ -5344,6 +5596,7 @@ function openQuickUpload(preSlug) {
           : albumsData.map((a, i) => buildAlbumCardHtml(a, i)).join("");
       }
       updateIntroTelemetry();
+      renderBirthdayRadar();
     }
 
     function buildAlbumCardHtml(a, i) {
@@ -5410,11 +5663,33 @@ function openQuickUpload(preSlug) {
         ? `<video src="${escapeHtml(safeUrl)}" class="w-full h-full object-cover transition hover:scale-105 pointer-events-none" muted playsinline webkit-playsinline preload="metadata"></video><div class="absolute inset-0 flex items-center justify-center pointer-events-none"><div class="w-10 h-10 bg-black/50 rounded-full flex items-center justify-center text-white text-xl shadow-lg">▶</div></div>` 
         : `<img src="${escapeHtml(safeUrl)}" loading="lazy" decoding="async" class="w-full h-full object-cover transition hover:scale-105"/>`;
       return `
-        <div onclick="openLightboxById('${escapeHtml(p.id)}', event)" class="polaroid-card ${tc[i%4]} cursor-pointer flex flex-col justify-between">
+        <div onclick="openLightboxById('${escapeHtml(p.id)}', event)" class="polaroid-card polaroid-flip-scene ${tc[i%4]} cursor-pointer flex flex-col justify-between">
           <div class="washi-tape ${wc[i%4]}"></div>
-          <div><div class="aspect-square rounded-xl overflow-hidden relative bg-stone-100">${mediaTag}</div>
-          <div class="pt-3 px-1"><p class="font-hand text-base font-bold line-clamp-2">${escapeHtml(p.caption||'')}</p></div></div>
-          <div class="pt-2 mt-2 border-t border-pink-100 flex justify-between text-[11px] text-pastel-muted"><span class="truncate max-w-[85%]">${a?a.icon:''} ${formatDateVN(p.created_at)}</span><span>🔍</span></div>
+          <div class="polaroid-flip-inner">
+            <div class="polaroid-flip-front flex flex-col justify-between h-full">
+              <div>
+                <div class="aspect-square rounded-xl overflow-hidden relative bg-stone-100">
+                  ${mediaTag}
+                  <button type="button" onclick="togglePolaroidFlip(event, this)" title="Lật mặt sau xem câu chuyện" class="absolute bottom-2 right-2 z-10 w-7 h-7 rounded-full bg-white/90 hover:bg-pastel-pink text-pastel-ink text-xs font-bold shadow border border-pink-200 flex items-center justify-center transition">↻</button>
+                </div>
+                <div class="pt-3 px-1"><p class="font-hand text-base font-bold line-clamp-2">${escapeHtml(p.caption||'')}</p></div>
+              </div>
+              <div class="pt-2 mt-2 border-t border-pink-100 flex justify-between text-[11px] text-pastel-muted"><span class="truncate max-w-[85%]">${a?a.icon:''} ${formatDateVN(p.created_at)}</span><span>🔍</span></div>
+            </div>
+            <div class="polaroid-flip-back">
+              <div class="flex items-center justify-between border-b border-dashed border-pink-200 pb-1.5">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pastel-pink/70 text-pastel-ink truncate">${a ? `${escapeHtml(a.icon)} ${escapeHtml(a.title)}` : 'Kỷ niệm 11T2'}</span>
+                <button type="button" onclick="togglePolaroidFlip(event, this)" title="Lật lại mặt trước" class="w-7 h-7 rounded-full bg-white hover:bg-pastel-pink text-pastel-ink text-xs font-bold shadow border border-pink-200 flex items-center justify-center shrink-0">↻</button>
+              </div>
+              <div class="my-auto py-2 overflow-y-auto max-h-36 text-left">
+                <p class="font-hand text-sm font-bold text-pastel-ink whitespace-pre-line leading-relaxed">${escapeHtml(p.caption || 'Khoảnh khắc đáng nhớ của tập thể 11T2.')}</p>
+              </div>
+              <div class="pt-1.5 border-t border-dashed border-pink-200 flex items-center justify-between text-[10px] text-pastel-muted font-bold">
+                <span class="truncate">📸 ${escapeHtml(p.uploader_name || 'Ẩn danh')}</span>
+                <span>${formatDateVN(p.created_at)}</span>
+              </div>
+            </div>
+          </div>
         </div>`;
     }
 
@@ -5476,7 +5751,10 @@ function openQuickUpload(preSlug) {
                 <h3 class="font-hand text-2xl font-bold text-pastel-ink">${escapeHtml(e.title)}</h3>
                 ${e.location ? `<p class="text-xs font-semibold text-pastel-muted">📍 ${escapeHtml(e.location)}</p>` : ''}
               </div>
-              ${canModifyItem(e.created_by) ? `<div class="flex gap-2"><button onclick="openEventModal('${escapeHtml(e.id)}')" class="text-xs bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-xl transition font-bold">✏️ Sửa</button><button onclick="confirmDeleteEvent('${escapeHtml(e.id)}')" class="text-xs text-red-600 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-xl transition font-bold">🗑️ Xóa</button></div>` : ''}
+              <div class="flex flex-wrap items-center gap-2">
+                ${getEventMusicUrl(e) ? `<button type="button" onclick="toggleEventMusic('${escapeHtml(e.id)}', event)" class="text-xs px-3 py-1.5 rounded-xl font-bold transition ${currentPlayingEventId === String(e.id) ? 'bg-pastel-pinkDeep text-white shadow-xs' : 'bg-pastel-butter hover:bg-amber-200 text-amber-950 border border-amber-300'}">${currentPlayingEventId === String(e.id) ? '⏸️ Tạm dừng nhạc' : '🎵 Phát giai điệu kỷ niệm'}</button>` : ''}
+                ${canModifyItem(e.created_by) ? `<button onclick="openEventModal('${escapeHtml(e.id)}')" class="text-xs bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-xl transition font-bold">✏️ Sửa</button><button onclick="confirmDeleteEvent('${escapeHtml(e.id)}')" class="text-xs text-red-600 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-xl transition font-bold">🗑️ Xóa</button>` : ''}
+              </div>
             </div>
             ${e.description ? `<p class="text-sm mt-3 text-pastel-ink leading-relaxed">${escapeHtml(e.description)}</p>` : ''}
             ${mediaStripHtml}
@@ -5528,7 +5806,10 @@ function openQuickUpload(preSlug) {
       w.innerHTML = guestbookData.map((g,i) => `
         <div class="p-6 rounded-2xl border-2 ${colors[g.note_color]||colors.pink} shadow-polaroid ${i%2===0?'tilt-left':'tilt-right'} flex flex-col justify-between hover:rotate-0 transition">
           <div><div class="flex justify-between items-center mb-3"><span class="font-bold text-sm">✍️ ${escapeHtml(g.author_name)}</span><span class="text-2xl">${escapeHtml(g.sticker)}</span></div><p class="text-sm whitespace-pre-line font-medium text-gray-800">${escapeHtml(g.message)}</p></div>
-          <div class="mt-4 pt-3 border-t border-black/10 flex justify-between items-center text-xs text-gray-700 font-bold"><span>${formatDateVN(g.created_at)}</span>${canModifyItem(g.user_id)?`<button onclick="confirmDeleteGuestbook('${g.id}')" class="text-red-600 hover:underline">Xóa</button>`:''}</div>
+          <div class="mt-3 pt-2 border-t border-black/10 space-y-2">
+            <div class="flex flex-wrap items-center gap-1.5">${buildReactionsBarHtml('guestbook', g.id)}</div>
+            <div class="flex justify-between items-center text-xs text-gray-700 font-bold"><span>${formatDateVN(g.created_at)}</span>${canModifyItem(g.user_id)?`<button onclick="confirmDeleteGuestbook('${g.id}')" class="text-red-600 hover:underline">Xóa</button>`:''}</div>
+          </div>
         </div>`).join('');
     }
 
@@ -5586,17 +5867,18 @@ let currentTvChannelIndex = 0;
       if (e) e.stopPropagation();
       if (currentAppMode === "wall") {
         enterClassroom3D();
-        setTimeout(() => {
-          if (currentAppMode === "classroom") {
-            visitRandomOccupiedDesk();
-          }
-        }, 400);
         return;
       }
       if (currentFocusedDeskId) {
         resetClassroomCamera();
       } else {
-        visitRandomOccupiedDesk();
+        const searchInput = document.getElementById("classroomSeatSearchInput");
+        if (searchInput) {
+          searchInput.focus();
+          handleClassroomSeatSearch(searchInput.value);
+        } else {
+          visitRandomOccupiedDesk();
+        }
       }
     }
 
@@ -5749,6 +6031,8 @@ let currentTvChannelIndex = 0;
         if (isFocused) hasFocusedSeatInThisBench = true;
         const isSwapSource = swapSourceDeskId === deskId;
         const sticker = d?.sticker || "🧑‍🎓";
+        const notesCount = (deskNotesMap[deskId] || []).length;
+        const noteBadgeHtml = notesCount > 0 ? `<span title="Có ${notesCount} thư giấu trong hộc bàn" class="ml-0.5 text-[9px] sm:text-[11px]">💌</span>` : "";
 
         const avatarHtml = occupied
           ? (d.photo_url
@@ -5769,7 +6053,7 @@ let currentTvChannelIndex = 0;
                class="seat-slot-3d ${occupied ? 'is-occupied' : 'is-empty'} ${isFocused ? 'is-focused' : ''} ${isSwapSource ? 'is-swap-source' : ''}">
             <div class="seat-standee-card">
               <div class="w-full flex items-center justify-between text-[6.5px] sm:text-[8.5px] font-bold text-amber-900/75 px-0.5 sm:px-1 mb-0.5">
-                <span>C${seatIdx}</span>
+                <span>C${seatIdx}${noteBadgeHtml}</span>
                 <span class="hidden sm:inline">${occupied ? escapeHtml(sticker) : 'Trống'}</span>
               </div>
               ${avatarHtml}
@@ -5947,6 +6231,7 @@ let currentTvChannelIndex = 0;
       }
 
       grid.innerHTML = rowsHtml;
+      renderChalkboardNotice();
       isClassroomRenderDirty = false;
     }
 
@@ -5993,8 +6278,8 @@ let currentTvChannelIndex = 0;
       document.querySelectorAll(".long-desk-3d-wrapper.has-active-seat").forEach(el => {
         el.classList.remove("has-active-seat");
       });
-      document.querySelectorAll(".seat-slot-3d.is-focused, .cubby-hole-3d.is-focused, .teacher-desk-3d-box.is-focused").forEach(el => {
-        el.classList.remove("is-focused");
+      document.querySelectorAll(".seat-slot-3d.is-focused, .cubby-hole-3d.is-focused, .teacher-desk-3d-box.is-focused, .seat-slot-3d.is-mobile-spotlight, .teacher-desk-3d-box.is-mobile-spotlight").forEach(el => {
+        el.classList.remove("is-focused", "is-mobile-spotlight");
       });
 
       if (!activeDeskId) return;
@@ -6012,12 +6297,8 @@ let currentTvChannelIndex = 0;
     function focusCameraOnDesk(deskId, options = {}) {
       const { silent = false, animate = true } = options;
       if (currentAppMode === "wall") {
+        pendingFocusDeskIdAfterPortal = deskId;
         enterClassroom3D();
-        setTimeout(() => {
-          if (currentAppMode === "classroom") {
-            focusCameraOnDesk(deskId, options);
-          }
-        }, 400);
         return;
       }
 
@@ -6038,8 +6319,10 @@ let currentTvChannelIndex = 0;
         playClassroomSynthesizedSfx("open");
       }
 
-      // Trong chế độ 2D, thực hiện scrollIntoView TRƯỚC khi đặt class khóa/ẩn để tránh nhảy layout
-      if (isClassroom2DMode) {
+      const isMobile = window.matchMedia("(max-width: 768px)").matches;
+
+      // Trên Mobile hoặc chế độ 2D: giữ scale(1) và scrollIntoView TRƯỚC khi đặt class khóa/ẩn
+      if (isClassroom2DMode || isMobile) {
         stage.style.transition = "none";
         stage.style.transformOrigin = "";
         stage.style.transform = "none";
@@ -6052,13 +6335,15 @@ let currentTvChannelIndex = 0;
 
       // Chỉ bật/tắt class CSS để ngăn bàn trượt ra mượt mà, tuyệt đối không vẽ lại innerHTML
       syncFocusedDeskClasses(deskId);
+      if (isMobile) {
+        updatedDeskEl.classList.add("is-mobile-spotlight");
+      }
       updateClassroomDynamicIsland(deskId);
 
-      const isMobile = window.matchMedia("(max-width: 768px)").matches;
       const info = parseSeatDeskId(deskId);
       const isRightSideTarget = info.isTeacher || info.sectionNum === 2;
 
-      if (!isClassroom2DMode) {
+      if (!isClassroom2DMode && !isMobile) {
         const stageW = stage.offsetWidth;
         const stageH = stage.offsetHeight;
         const stageCenterX = stageW / 2;
@@ -6327,6 +6612,8 @@ let currentTvChannelIndex = 0;
           </div>
         `;
       }
+
+      renderDeskSecretNotes(deskId);
     }
 
     function cycleDeskJokeLine() {
@@ -6360,7 +6647,7 @@ let currentTvChannelIndex = 0;
     }
 
     function visitRandomOccupiedDesk() {
-      const occupiedIds = Object.keys(desksDataMap).filter(id => isDeskOccupied(desksDataMap[id]));
+      const occupiedIds = Object.keys(desksDataMap).filter(id => isSeatDeskId(id) && isDeskOccupied(desksDataMap[id]));
       if (occupiedIds.length === 0) {
         showToast("Hiện chưa có chỗ ngồi nào được điền thông tin. Hãy bấm vào một hộc bàn để thiết lập nhé!", "info");
         focusCameraOnDesk("desk-1-1");
@@ -6379,10 +6666,15 @@ let currentTvChannelIndex = 0;
 
       const isTouchDevice = window.matchMedia("(max-width: 768px)").matches || !window.matchMedia("(hover: hover)").matches;
       let parallaxRafId = null;
+      let lastMouseX = -9999;
+      let lastMouseY = -9999;
 
       if (!isTouchDevice) {
         viewport.addEventListener("mousemove", (e) => {
-          if (!isParallaxTiltEnabled || currentFocusedDeskId || currentAppMode === "wall" || isTransitioningPortal) return;
+          if (isUltraSmoothMode || document.hidden || !isParallaxTiltEnabled || currentFocusedDeskId || currentAppMode === "wall" || isTransitioningPortal) return;
+          if (Math.abs(e.clientX - lastMouseX) < 1 && Math.abs(e.clientY - lastMouseY) < 1) return;
+          lastMouseX = e.clientX;
+          lastMouseY = e.clientY;
           if (parallaxRafId) return;
 
           const clientX = e.clientX;
@@ -7058,19 +7350,56 @@ let currentTvChannelIndex = 0;
       } catch(e){ showToast("Lỗi khi tạo Album", "error"); }
     }
 
+    function getLocalEventMusicMap() {
+      try { return JSON.parse(localStorage.getItem(EVENT_MUSIC_LOCAL_KEY) || "{}"); } catch (e) { return {}; }
+    }
+    function setLocalEventMusicUrl(eventId, url) {
+      if (!eventId) return;
+      const map = getLocalEventMusicMap();
+      if (url && url.trim()) map[String(eventId)] = url.trim();
+      else delete map[String(eventId)];
+      try { localStorage.setItem(EVENT_MUSIC_LOCAL_KEY, JSON.stringify(map)); } catch (e) {}
+    }
+    function getEventMusicUrl(ev) {
+      if (!ev) return "";
+      const direct = (ev.music_url || "").trim();
+      if (direct) return direct;
+      return (getLocalEventMusicMap()[String(ev.id)] || "").trim();
+    }
+
     function openEventModal(id) {
       if(!canWriteContent()) return showToast("Cần quyền thành viên", "warning");
       const ev = id ? eventsData.find(x=>x.id===id) : null;
       document.getElementById("eventEditId").value = id||""; document.getElementById("eventTitleInput").value = ev?ev.title:""; document.getElementById("eventDateInput").value = ev?ev.event_date:""; document.getElementById("eventAlbumSelect").value = ev?ev.album_slug:(albumsData[0]?.slug||""); document.getElementById("eventLocationInput").value = ev?ev.location:""; document.getElementById("eventDescInput").value = ev?ev.description:"";
+      const musicInput = document.getElementById("eventMusicUrlInput");
+      if (musicInput) musicInput.value = ev ? getEventMusicUrl(ev) : "";
       setElementFlexVisible("eventModal", true);
     }
     function closeEventModal() { setElementFlexVisible("eventModal", false); }
     async function submitEventForm() {
-      const id = document.getElementById("eventEditId").value, obj = { title: document.getElementById("eventTitleInput").value, event_date: document.getElementById("eventDateInput").value||null, album_slug: document.getElementById("eventAlbumSelect").value, location: document.getElementById("eventLocationInput").value, description: document.getElementById("eventDescInput").value };
+      const id = document.getElementById("eventEditId").value;
+      const musicUrl = (document.getElementById("eventMusicUrlInput")?.value || "").trim();
+      const obj = { title: document.getElementById("eventTitleInput").value, event_date: document.getElementById("eventDateInput").value||null, album_slug: document.getElementById("eventAlbumSelect").value, location: document.getElementById("eventLocationInput").value, description: document.getElementById("eventDescInput").value, music_url: musicUrl || null };
       if(!obj.title) return showToast("Vui lòng nhập tên sự kiện", "warning");
       try {
-        if(id) await supabaseClient.from("events").update(obj).eq("id", id);
-        else { obj.created_by = currentUser.id; await supabaseClient.from("events").insert(obj); }
+        let savedId = id;
+        let res;
+        if (id) {
+          res = await supabaseClient.from("events").update(obj).eq("id", id).select();
+        } else {
+          obj.created_by = currentUser.id;
+          res = await supabaseClient.from("events").insert(obj).select();
+        }
+        if (res.error && /music_url/i.test(res.error.message || "")) {
+          const fallbackObj = { ...obj };
+          delete fallbackObj.music_url;
+          res = id
+            ? await supabaseClient.from("events").update(fallbackObj).eq("id", id).select()
+            : await supabaseClient.from("events").insert(fallbackObj).select();
+        }
+        if (res.error) throw res.error;
+        if (!savedId && res.data && res.data[0]?.id) savedId = res.data[0].id;
+        if (savedId) setLocalEventMusicUrl(savedId, musicUrl);
         closeEventModal(); syncAllDataFromSupabase(); showToast("Đã lưu thông tin sự kiện", "success");
       } catch(e){ showToast("Lỗi khi lưu sự kiện", "error"); }
     }
@@ -7338,7 +7667,7 @@ async function refreshAdminVisitLogs() {
 
       const cloneBody = clone.querySelector("body");
       if (cloneBody) {
-        cloneBody.classList.remove("has-desk-card-open");
+        cloneBody.classList.remove("has-desk-card-open", "has-modal-open", "is-page-hidden");
         cloneBody.style.overflow = "";
       }
 
@@ -7369,7 +7698,11 @@ async function refreshAdminVisitLogs() {
       // Đóng Drawer và mọi Modal đang mở
       clone.querySelector("#scrapbookDrawer")?.classList.remove("active");
       clone.querySelector("#deskMemoryBackdrop")?.classList.remove("is-open");
-      ["deskEditModal", "authModal", "lightboxModal", "createAlbumModal", "eventModal", "memberModal", "confirmModal"].forEach(mId => {
+      clone.querySelector("#portalMistOverlay")?.classList.remove("is-active");
+      clone.querySelector("#classroomSeatSearchResults")?.classList.add("hidden");
+      clone.querySelectorAll(".polaroid-flip-inner.is-flipped").forEach(el => el.classList.remove("is-flipped"));
+      clone.querySelectorAll(".is-mobile-spotlight").forEach(el => el.classList.remove("is-mobile-spotlight"));
+      ["deskEditModal", "chalkboardEditModal", "authModal", "lightboxModal", "createAlbumModal", "eventModal", "memberModal", "confirmModal"].forEach(mId => {
         clone.querySelector(`#${mId}`)?.classList.add("hidden");
       });
 
@@ -7763,6 +8096,10 @@ async function refreshAdminVisitLogs() {
       document.getElementById("lightboxCaption").textContent = p.caption || "Kỷ niệm thanh xuân"; 
       document.getElementById("lightboxUploader").textContent = `Người đăng: ${p.uploader_name || "Ẩn danh"}`;
       document.getElementById("lightboxDate").textContent = `Ngày đăng: ${formatDateVN(p.created_at)}`;
+      const lbReactBar = document.getElementById("lightboxReactionsBar");
+      if (lbReactBar) {
+        lbReactBar.innerHTML = buildReactionsBarHtml("photo", p.id);
+      }
 
       const dlBtn = document.getElementById("lightboxDownloadBtn");
       if (dlBtn) {
@@ -7930,9 +8267,12 @@ async function refreshAdminVisitLogs() {
       const introOpen = !isIntroCompleted || Boolean(bootEl && !bootEl.classList.contains("hidden"));
       if (introOpen) return;
 
+      const activeTag = document.activeElement?.tagName;
+      const isTypingInInput = activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT";
+
       const lb = document.getElementById("lightboxModal");
       const lbOpen = lb && !lb.classList.contains("hidden");
-      if (lbOpen) {
+      if (lbOpen && !isTypingInInput) {
         if (e.key === "ArrowLeft") {
           e.preventDefault();
           navigateLightbox(-1);
@@ -7944,6 +8284,20 @@ async function refreshAdminVisitLogs() {
           return;
         }
       }
+
+      if (!lbOpen && !isTypingInInput && currentFocusedDeskId && currentAppMode === "classroom") {
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          navigateAdjacentDesk(-1);
+          return;
+        }
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          navigateAdjacentDesk(1);
+          return;
+        }
+      }
+
       if (e.key === "Escape") {
         const cm = document.getElementById("confirmModal");
         if (cm && !cm.classList.contains("hidden")) { closeConfirmModal(); return; }
@@ -7961,9 +8315,11 @@ async function refreshAdminVisitLogs() {
         }
         const dem = document.getElementById("deskEditModal");
         if (dem && !dem.classList.contains("hidden")) { closeDeskEditModal(); return; }
+        const cbm = document.getElementById("chalkboardEditModal");
+        if (cbm && !cbm.classList.contains("hidden")) { closeChalkboardEditModal(); return; }
+        if (currentFocusedDeskId) { resetClassroomCamera(); return; }
         const sd = document.getElementById("scrapbookDrawer");
         if (sd && sd.classList.contains("active")) { closeScrapbookDrawer(); return; }
-        if (currentFocusedDeskId) { resetClassroomCamera(); return; }
       }
     });
     // Utilities
@@ -8114,24 +8470,89 @@ CREATE POLICY "Member or Admin can delete storage files"
   USING (
     bucket_id = 'class-memories'
     AND EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role IN ('member', 'admin'))
-  );`;
+  );
+
+-- NÂNG CẤP: NHẠC TIMELINE, THƯ GIẤU HỘC BÀN & THẢ CẢM XÚC
+ALTER TABLE public.events ADD COLUMN IF NOT EXISTS music_url TEXT DEFAULT '';
+
+CREATE TABLE IF NOT EXISTS public.desk_notes (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  desk_id TEXT NOT NULL,
+  sender_name TEXT NOT NULL,
+  sender_role TEXT DEFAULT '',
+  sticker TEXT DEFAULT '💌',
+  message TEXT NOT NULL,
+  created_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+ALTER TABLE public.desk_notes ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Ai cung xem duoc thu hoc ban" ON public.desk_notes;
+CREATE POLICY "Ai cung xem duoc thu hoc ban" ON public.desk_notes FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Ai cung gui duoc thu hoc ban" ON public.desk_notes;
+CREATE POLICY "Ai cung gui duoc thu hoc ban" ON public.desk_notes FOR INSERT WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin hoac nguoi gui duoc xoa thu hoc ban" ON public.desk_notes;
+CREATE POLICY "Admin hoac nguoi gui duoc xoa thu hoc ban" ON public.desk_notes FOR DELETE USING (
+  created_by = auth.uid()
+  OR EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin')
+);
+
+CREATE TABLE IF NOT EXISTS public.content_reactions (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  target_type TEXT NOT NULL,
+  target_id TEXT NOT NULL,
+  emoji TEXT NOT NULL,
+  actor_key TEXT NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(target_type, target_id, emoji, actor_key)
+);
+ALTER TABLE public.content_reactions ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Ai cung xem duoc cam xuc" ON public.content_reactions;
+CREATE POLICY "Ai cung xem duoc cam xuc" ON public.content_reactions FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Ai cung tha cam xuc" ON public.content_reactions;
+CREATE POLICY "Ai cung tha cam xuc" ON public.content_reactions FOR INSERT WITH CHECK (true);
+DROP POLICY IF EXISTS "Ai cung go cam xuc cua minh" ON public.content_reactions;
+CREATE POLICY "Ai cung go cam xuc cua minh" ON public.content_reactions FOR DELETE USING (true);`;
     }
 
-    // --- XỬ LÝ ĐỒNG HỒ ĐẾM NGƯỢC ---
-    const targetDate = new Date("2028-06-25T00:00:00").getTime();
-    setInterval(() => {
-      const now = new Date().getTime();
-      const distance = targetDate - now;
-      if (distance < 0) return;
+    // --- XỬ LÝ ĐỒNG HỒ ĐẾM NGƯỢC ĐA MỐC ---
+    const COUNTDOWN_MILESTONES = [
+      { title: "Hẹn Giờ Thanh Xuân", badge: "THPT 2028 ↻", date: "2028-06-25T00:00:00" },
+      { title: "Tổng Kết Năm Học 11", badge: "Hè 2027 ↻", date: "2027-05-25T00:00:00" },
+      { title: "Tết Nguyên Đán", badge: "Tết 2027 ↻", date: "2027-02-06T00:00:00" },
+      { title: "Kỷ Niệm Thành Lập 11T2", badge: "11T2 Day ↻", date: "2027-09-05T00:00:00" }
+    ];
+    let currentCountdownMilestoneIdx = 0;
+
+    function updateCountdownDisplay() {
+      const m = COUNTDOWN_MILESTONES[currentCountdownMilestoneIdx] || COUNTDOWN_MILESTONES[0];
+      const titleEl = document.getElementById("wallCountdownTitle");
+      const badgeEl = document.getElementById("wallCountdownBadge");
+      const homeTitleEl = document.getElementById("homeCountdownTitle");
+      const homeDescEl = document.getElementById("homeCountdownDesc");
+      if (titleEl) titleEl.innerHTML = `<span>⏳</span> ${escapeHtml(m.title)}`;
+      if (badgeEl) badgeEl.textContent = m.badge;
+      if (homeTitleEl) homeTitleEl.textContent = `⏳ ${m.title}`;
+      if (homeDescEl) homeDescEl.textContent = `Đếm ngược đến ${m.title} (${m.badge.replace(" ↻", "")}) • Bấm để đổi mốc`;
+
+      const targetMs = new Date(m.date).getTime();
+      const now = Date.now();
+      const distance = Math.max(0, targetMs - now);
       const d = Math.floor(distance / (1000 * 60 * 60 * 24)).toString().padStart(2, '0');
       const h = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)).toString().padStart(2, '0');
-      const m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)).toString().padStart(2, '0');
+      const mins = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)).toString().padStart(2, '0');
       const s = Math.floor((distance % (1000 * 60)) / 1000).toString().padStart(2, '0');
       document.querySelectorAll("[data-cd='days']").forEach(el => el.textContent = d);
       document.querySelectorAll("[data-cd='hours']").forEach(el => el.textContent = h);
-      document.querySelectorAll("[data-cd='mins']").forEach(el => el.textContent = m);
+      document.querySelectorAll("[data-cd='mins']").forEach(el => el.textContent = mins);
       document.querySelectorAll("[data-cd='secs']").forEach(el => el.textContent = s);
-    }, 1000);
+    }
+
+    function cycleCountdownMilestone() {
+      currentCountdownMilestoneIdx = (currentCountdownMilestoneIdx + 1) % COUNTDOWN_MILESTONES.length;
+      updateCountdownDisplay();
+    }
+
+    setInterval(updateCountdownDisplay, 1000);
 
     // ============================================================================
     // TRẠM RADIO T2: PLAYLIST + SÓNG NHẠC REAL-TIME + CHỐNG NGẮT GIỮA CHỪNG
@@ -8290,7 +8711,8 @@ CREATE POLICY "Member or Admin can delete storage files"
       pendingAudioUnlockHandler = null;
     }
 
-    async function playCurrentTrack() {
+    async function playCurrentTrack(options = {}) {
+      const { fadeInMs = 0 } = options;
       const bgMusic = document.getElementById("bgMusicAudio");
       if (!bgMusic) return false;
       const track = RADIO_PLAYLIST[currentTrackIndex];
@@ -8299,12 +8721,24 @@ CREATE POLICY "Member or Admin can delete storage files"
         return false;
       }
 
+      // Dừng nhạc Timeline nếu đang phát
+      const evAudio = document.getElementById("eventMusicAudio");
+      if (evAudio && !evAudio.paused) {
+        evAudio.pause();
+        currentPlayingEventId = null;
+        renderTimelineSection();
+      }
+
       if (bgMusic.getAttribute("data-loaded-src") !== track.src) {
         bgMusic.src = track.src;
         bgMusic.setAttribute("data-loaded-src", track.src);
       }
 
-      bgMusic.volume = 0.5;
+      if (radioFadeRafId) {
+        cancelAnimationFrame(radioFadeRafId);
+        radioFadeRafId = null;
+      }
+      bgMusic.volume = fadeInMs > 0 ? 0.01 : radioTargetVolume;
       ensureAudioAnalyzer();
 
       try {
@@ -8312,11 +8746,69 @@ CREATE POLICY "Member or Admin can delete storage files"
         isMusicPlaying = true;
         clearPendingAudioUnlockHandler();
         updateRadioUI();
+
+        if (fadeInMs > 0 && radioTargetVolume > 0.01) {
+          const startTs = performance.now();
+          const stepFade = (now) => {
+            if (!isMusicPlaying) { radioFadeRafId = null; return; }
+            const ratio = Math.min(1, (now - startTs) / fadeInMs);
+            bgMusic.volume = Math.max(0.01, Math.min(1, radioTargetVolume * ratio));
+            if (ratio < 1) {
+              radioFadeRafId = requestAnimationFrame(stepFade);
+            } else {
+              bgMusic.volume = radioTargetVolume;
+              radioFadeRafId = null;
+            }
+          };
+          radioFadeRafId = requestAnimationFrame(stepFade);
+        }
         return true;
       } catch (err) {
         isMusicPlaying = false;
         updateRadioUI();
         return false;
+      }
+    }
+
+    function formatAudioTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function handleRadioSeek(val) {
+      const bgMusic = document.getElementById("bgMusicAudio");
+      if (!bgMusic || !Number.isFinite(bgMusic.duration) || bgMusic.duration <= 0) return;
+      bgMusic.currentTime = (parseFloat(val) / 100) * bgMusic.duration;
+    }
+
+    function handleRadioVolumeChange(val) {
+      if (radioFadeRafId) {
+        cancelAnimationFrame(radioFadeRafId);
+        radioFadeRafId = null;
+      }
+      radioTargetVolume = Math.max(0, Math.min(1, parseFloat(val) || 0));
+      try { localStorage.setItem("tx11t2_radio_volume_v1", String(radioTargetVolume)); } catch (e) {}
+      const bgMusic = document.getElementById("bgMusicAudio");
+      if (bgMusic) bgMusic.volume = radioTargetVolume;
+      const pctEl = document.getElementById("radioVolumePct");
+      if (pctEl) pctEl.textContent = `${Math.round(radioTargetVolume * 100)}%`;
+    }
+
+    function updateRadioProgressUI() {
+      const bgMusic = document.getElementById("bgMusicAudio");
+      const seekBar = document.getElementById("radioSeekBar");
+      const timeEl = document.getElementById("radioTimeDisplay");
+      if (!bgMusic || !seekBar || !timeEl) return;
+      const dur = bgMusic.duration;
+      const cur = bgMusic.currentTime || 0;
+      if (Number.isFinite(dur) && dur > 0) {
+        seekBar.value = String((cur / dur) * 100);
+        timeEl.textContent = `${formatAudioTime(cur)} / ${formatAudioTime(dur)}`;
+      } else {
+        seekBar.value = "0";
+        timeEl.textContent = `${formatAudioTime(cur)} / 0:00`;
       }
     }
 
@@ -8373,14 +8865,14 @@ CREATE POLICY "Member or Admin can delete storage files"
 
     function handoffAudioToRadio() {
       clearPendingAudioUnlockHandler();
-      playCurrentTrack().then((started) => {
+      playCurrentTrack({ fadeInMs: 1500 }).then((started) => {
         if (!started) {
           pendingAudioUnlockHandler = function(e) {
             if (!isIntroCompleted) return;
             if (e && e.target && e.target.closest("#introBootScreen")) return;
             if (!isMusicPlaying && (!e || !e.target || !e.target.closest("#lofiRadioWrapper"))) {
               clearPendingAudioUnlockHandler();
-              playCurrentTrack();
+              playCurrentTrack({ fadeInMs: 1500 });
             } else {
               clearPendingAudioUnlockHandler();
             }
@@ -8396,6 +8888,11 @@ CREATE POLICY "Member or Admin can delete storage files"
       const bgMusic = document.getElementById("bgMusicAudio");
       if (!bgMusic) return;
 
+      const volSlider = document.getElementById("radioVolumeSlider");
+      const pctEl = document.getElementById("radioVolumePct");
+      if (volSlider) volSlider.value = String(radioTargetVolume);
+      if (pctEl) pctEl.textContent = `${Math.round(radioTargetVolume * 100)}%`;
+
       if (!bgMusic.dataset.radioInited) {
         bgMusic.dataset.radioInited = "1";
         if (RADIO_PLAYLIST[0] && RADIO_PLAYLIST[0].src) {
@@ -8404,6 +8901,8 @@ CREATE POLICY "Member or Admin can delete storage files"
         }
         renderRadioPlaylist();
 
+        bgMusic.addEventListener("timeupdate", updateRadioProgressUI);
+        bgMusic.addEventListener("loadedmetadata", updateRadioProgressUI);
         bgMusic.addEventListener("ended", () => {
           nextTrack();
         });
@@ -8413,6 +8912,525 @@ CREATE POLICY "Member or Admin can delete storage files"
         handoffAudioToRadio();
       }
     }
+
+    // ============================================================================
+    // CÁC TÍNH NĂNG NÂNG CẤP (TÌM CHỖ NGỒI, THƯ HỘC BÀN, STORY 9:16, BẢNG XANH,
+    // RADAR SINH NHẬT, REACTIONS, LẬT POLAROID, NHẠC TIMELINE)
+    // ============================================================================
+
+    function handleClassroomSeatSearch(query) {
+      const box = document.getElementById("classroomSeatSearchResults");
+      if (!box) return;
+      const q = String(query || "").trim().toLowerCase();
+      const items = [];
+      const tRec = desksDataMap["teacher-desk"];
+      items.push({
+        deskId: "teacher-desk",
+        name: tRec?.member_name || "Bàn Giáo Viên",
+        label: "👑 Bàn Giáo Viên",
+        sticker: tRec?.sticker || "👑"
+      });
+      for (let r = 1; r <= classroomRowCount; r++) {
+        for (let c = 1; c <= 8; c++) {
+          const dId = `desk-${c}-${r}`;
+          const rec = desksDataMap[dId];
+          items.push({
+            deskId: dId,
+            name: rec?.member_name || `Chỗ trống (${getDeskLabel(dId)})`,
+            label: getDeskLabel(dId),
+            sticker: rec?.sticker || (isDeskOccupied(rec) ? "🧑‍🎓" : "🪑"),
+            role: rec?.member_role || ""
+          });
+        }
+      }
+      const matched = items.filter(it => {
+        if (!q) return isDeskOccupied(desksDataMap[it.deskId]);
+        return it.name.toLowerCase().includes(q) || it.label.toLowerCase().includes(q) || (it.role || "").toLowerCase().includes(q);
+      }).slice(0, 14);
+
+      if (!matched.length) {
+        box.innerHTML = `<div class="p-2 text-xs text-pastel-muted text-center">Không tìm thấy chỗ ngồi phù hợp.</div>`;
+      } else {
+        box.innerHTML = matched.map(it => `
+          <button type="button" onclick="selectClassroomSeatFromSearch('${it.deskId}')" class="w-full text-left px-2.5 py-2 rounded-xl hover:bg-pastel-pink/40 flex items-center justify-between gap-2 transition">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-pastel-ink truncate">${escapeHtml(it.sticker)} ${escapeHtml(it.name)}</p>
+              <p class="text-[10px] text-pastel-muted truncate">${escapeHtml(it.label)}</p>
+            </div>
+            <span class="text-[10px] font-bold text-pastel-pinkDeep shrink-0">Bay tới ➔</span>
+          </button>
+        `).join("");
+      }
+      box.classList.remove("hidden");
+    }
+
+    function selectClassroomSeatFromSearch(deskId) {
+      document.getElementById("classroomSeatSearchResults")?.classList.add("hidden");
+      focusCameraOnDesk(deskId);
+    }
+
+    document.addEventListener("click", (e) => {
+      const box = document.getElementById("classroomSeatSearchResults");
+      const inp = document.getElementById("classroomSeatSearchInput");
+      if (box && inp && !box.contains(e.target) && e.target !== inp) {
+        box.classList.add("hidden");
+      }
+    });
+
+    function loadLocalDeskNotes() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(DESK_NOTES_LOCAL_KEY) || "{}");
+        return raw && typeof raw === "object" ? raw : {};
+      } catch (e) { return {}; }
+    }
+    function saveLocalDeskNotes(map) {
+      try { localStorage.setItem(DESK_NOTES_LOCAL_KEY, JSON.stringify(map)); } catch (e) {}
+    }
+
+    async function syncDeskNotesFromSupabase() {
+      const localNotes = loadLocalDeskNotes();
+      if (!supabaseClient) {
+        deskNotesMap = localNotes;
+        return;
+      }
+      try {
+        const { data, error } = await supabaseClient.from("desk_notes").select("*").order("created_at", { ascending: false });
+        if (error) {
+          isDeskNotesTableReady = false;
+          deskNotesMap = localNotes;
+          return;
+        }
+        isDeskNotesTableReady = true;
+        const grouped = {};
+        (data || []).forEach(n => {
+          if (!n.desk_id) return;
+          if (!grouped[n.desk_id]) grouped[n.desk_id] = [];
+          grouped[n.desk_id].push(n);
+        });
+        deskNotesMap = grouped;
+        saveLocalDeskNotes(grouped);
+      } catch (e) {
+        deskNotesMap = localNotes;
+      }
+    }
+
+    function renderDeskSecretNotes(deskId) {
+      const listEl = document.getElementById("deskNotesList");
+      const countEl = document.getElementById("deskNotesCountBadge");
+      if (!listEl) return;
+      const notes = deskNotesMap[deskId] || [];
+      if (countEl) countEl.textContent = String(notes.length);
+      if (!notes.length) {
+        listEl.innerHTML = `<p class="text-[11px] text-pastel-muted italic">Hộc bàn chưa có lá thư nào. Hãy là người đầu tiên gửi lời nhắn bí mật nhé!</p>`;
+        return;
+      }
+      const visitorName = (currentUserProfile?.full_name || currentGuestSession?.visitor_name || "").trim().toLowerCase();
+      const deskOwner = (desksDataMap[deskId]?.member_name || "").trim().toLowerCase();
+      listEl.innerHTML = notes.map(n => {
+        const canDel = isAdminUser() ||
+          (currentUser && n.created_by && n.created_by === currentUser.id) ||
+          (visitorName && (n.sender_name || "").trim().toLowerCase() === visitorName) ||
+          (visitorName && deskOwner && deskOwner === visitorName);
+        return `
+          <div class="p-2 rounded-xl bg-pastel-cream border border-pink-200 text-xs flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <p class="font-bold text-pastel-ink">${escapeHtml(n.sticker || "💌")} ${escapeHtml(n.sender_name || "Ẩn danh")} <span class="text-[10px] font-normal text-pastel-muted">• ${formatDateVN(n.created_at)}</span></p>
+              <p class="text-pastel-ink mt-0.5 break-words">${escapeHtml(n.message)}</p>
+            </div>
+            ${canDel ? `<button type="button" onclick="deleteDeskNote('${escapeHtml(deskId)}', '${escapeHtml(n.id)}')" class="text-[10px] text-red-500 hover:text-red-700 font-bold shrink-0">Xóa</button>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function submitDeskNote() {
+      if (!currentFocusedDeskId) return;
+      if (!hasValidVisitorIdentity()) {
+        showToast("Vui lòng khai báo tên/vai trò trước khi gửi thư!", "warning");
+        openAuthModal();
+        return;
+      }
+      const inp = document.getElementById("deskNoteMessageInput");
+      const sticker = document.getElementById("deskNoteStickerSelect")?.value || "💌";
+      const msg = (inp?.value || "").trim();
+      if (!msg) return showToast("Hãy nhập lời nhắn trước khi gửi nhé!", "warning");
+
+      const vp = currentGuestSession || {};
+      const senderName = currentUserProfile?.full_name || vp.visitor_name || "Khách tham quan";
+      const senderRole = vp.visitor_role || "";
+      const newNote = {
+        id: "local-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        desk_id: currentFocusedDeskId,
+        sender_name: senderName,
+        sender_role: senderRole,
+        sticker,
+        message: msg,
+        created_by: currentUser?.id || null,
+        created_at: new Date().toISOString()
+      };
+
+      if (supabaseClient && isDeskNotesTableReady) {
+        try {
+          const payload = { ...newNote };
+          delete payload.id;
+          const { data, error } = await supabaseClient.from("desk_notes").insert(payload).select();
+          if (!error && data && data[0]) newNote.id = data[0].id;
+        } catch (e) {}
+      }
+
+      if (!deskNotesMap[currentFocusedDeskId]) deskNotesMap[currentFocusedDeskId] = [];
+      deskNotesMap[currentFocusedDeskId].unshift(newNote);
+      saveLocalDeskNotes(deskNotesMap);
+      if (inp) inp.value = "";
+      renderDeskSecretNotes(currentFocusedDeskId);
+      isClassroomRenderDirty = true;
+      showToast("💌 Đã nhét thư vào hộc bàn!", "success");
+    }
+
+    async function deleteDeskNote(deskId, noteId) {
+      if (supabaseClient && isDeskNotesTableReady && !String(noteId).startsWith("local-")) {
+        try { await supabaseClient.from("desk_notes").delete().eq("id", noteId); } catch (e) {}
+      }
+      if (deskNotesMap[deskId]) {
+        deskNotesMap[deskId] = deskNotesMap[deskId].filter(n => String(n.id) !== String(noteId));
+        saveLocalDeskNotes(deskNotesMap);
+      }
+      renderDeskSecretNotes(deskId);
+      isClassroomRenderDirty = true;
+      showToast("Đã xóa lá thư.", "info");
+    }
+
+    async function downloadDeskStoryPng() {
+      const deskId = currentFocusedDeskId || "desk-1-1";
+      const rec = desksDataMap[deskId] || {};
+      const name = rec.member_name || (deskId === "teacher-desk" ? "Giáo Viên 11T2" : "Thành Viên 11T2");
+      const label = getDeskLabel(deskId);
+      const sticker = rec.sticker || "🌟";
+      const joke = (rec.joke_text || "Thanh xuân giống như một cơn mưa rào...").split(/\r?\n/)[0];
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1920;
+      const ctx = canvas.getContext("2d");
+
+      // Nền gradient pastel
+      const grad = ctx.createLinearGradient(0, 0, 1080, 1920);
+      grad.addColorStop(0, "#FFFDF9");
+      grad.addColorStop(0.5, "#FFD6E0");
+      grad.addColorStop(1, "#C8E7FF");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1080, 1920);
+
+      // Khung Polaroid trắng
+      ctx.fillStyle = "#FFFFFF";
+      ctx.shadowColor = "rgba(61,49,74,0.18)";
+      ctx.shadowBlur = 40;
+      ctx.fillRect(110, 200, 860, 1340);
+      ctx.shadowBlur = 0;
+
+      // Vùng ảnh Polaroid
+      ctx.fillStyle = "#FAF6EE";
+      ctx.fillRect(160, 260, 760, 760);
+
+      let drewPhoto = false;
+      if (rec.photo_url && rec.photo_url.trim()) {
+        let objUrl = null;
+        try {
+          const resp = await fetch(rec.photo_url, { mode: "cors" });
+          if (resp.ok) {
+            const blob = await resp.blob();
+            objUrl = URL.createObjectURL(blob);
+            const img = await new Promise((resolve, reject) => {
+              const im = new Image();
+              im.onload = () => resolve(im);
+              im.onerror = reject;
+              im.src = objUrl;
+            });
+            const scale = Math.max(760 / img.width, 760 / img.height);
+            const dw = img.width * scale;
+            const dh = img.height * scale;
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(160, 260, 760, 760);
+            ctx.clip();
+            ctx.drawImage(img, 160 + (760 - dw) / 2, 260 + (760 - dh) / 2, dw, dh);
+            ctx.restore();
+            drewPhoto = true;
+          }
+        } catch (e) {
+          drewPhoto = false;
+        } finally {
+          if (objUrl) URL.revokeObjectURL(objUrl);
+        }
+      }
+
+      if (!drewPhoto) {
+        ctx.font = "180px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(sticker, 540, 680);
+      }
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#E05780";
+      ctx.font = "bold 36px sans-serif";
+      ctx.fillText(label, 540, 1110);
+
+      ctx.fillStyle = "#3D314A";
+      ctx.font = "bold 62px sans-serif";
+      ctx.fillText(name, 540, 1200);
+
+      ctx.fillStyle = "#5B4D6B";
+      ctx.font = "italic 34px sans-serif";
+      const words = joke.split(" ");
+      let line = "";
+      let y = 1290;
+      for (let i = 0; i < words.length; i++) {
+        const testLine = line + words[i] + " ";
+        if (ctx.measureText(testLine).width > 740 && i > 0) {
+          ctx.fillText(line.trim(), 540, y);
+          line = words[i] + " ";
+          y += 48;
+          if (y > 1460) break;
+        } else {
+          line = testLine;
+        }
+      }
+      if (line.trim() && y <= 1460) ctx.fillText(line.trim(), 540, y);
+
+      // Watermark
+      ctx.fillStyle = "#3D314A";
+      ctx.font = "bold 34px sans-serif";
+      ctx.fillText("✨ Thanh Xuân 11T2 (2025–2028) ✨", 540, 1740);
+
+      canvas.toBlob((blob) => {
+        if (blob) {
+          triggerBrowserDownload(blob, `Story_11T2_${slugifyVietnamese(name)}.png`);
+          showToast("📸 Đã tải ảnh Story 9:16 thành công!", "success");
+        }
+      }, "image/png");
+    }
+
+    function renderChalkboardNotice() {
+      const textEl = document.getElementById("blackboardQuoteText");
+      const editBtn = document.getElementById("btnEditChalkboardNotice");
+      if (editBtn) editBtn.classList.toggle("hidden", !canWriteContent());
+      const dbNotice = desksDataMap["chalkboard-notice"]?.joke_text;
+      let localNotice = "";
+      try { localNotice = localStorage.getItem(CHALKBOARD_LOCAL_KEY) || ""; } catch (e) {}
+      const finalNotice = (dbNotice || localNotice || "“Đoàn kết - Tự tin - Cháy hết mình cùng Thanh Xuân!”").trim();
+      if (textEl) textEl.textContent = finalNotice;
+    }
+
+    function openChalkboardEditModal(e) {
+      if (e) e.stopPropagation();
+      if (!canWriteContent()) return showToast("Chỉ thành viên/Admin mới được sửa bảng lớp!", "warning");
+      const inp = document.getElementById("chalkboardNoticeInput");
+      if (inp) inp.value = document.getElementById("blackboardQuoteText")?.textContent?.trim() || "";
+      setElementFlexVisible("chalkboardEditModal", true);
+    }
+
+    function closeChalkboardEditModal() {
+      setElementFlexVisible("chalkboardEditModal", false);
+    }
+
+    async function submitChalkboardNotice() {
+      const text = (document.getElementById("chalkboardNoticeInput")?.value || "").trim();
+      if (!text) return showToast("Vui lòng nhập nội dung lên bảng!", "warning");
+      try { localStorage.setItem(CHALKBOARD_LOCAL_KEY, text); } catch (e) {}
+      const payload = {
+        desk_id: "chalkboard-notice",
+        desk_type: "notice",
+        member_name: "Bảng Xanh 11T2",
+        joke_text: text,
+        is_occupied: true,
+        updated_by: currentUser?.id || null,
+        updated_at: new Date().toISOString()
+      };
+      desksDataMap["chalkboard-notice"] = payload;
+      if (supabaseClient && isDeskTableReadyOnSupabase) {
+        try {
+          await supabaseClient.from("classroom_desks").upsert(payload, { onConflict: "desk_id" });
+        } catch (e) {}
+      }
+      renderChalkboardNotice();
+      closeChalkboardEditModal();
+      showToast("🟩 Đã cập nhật thông báo trên bảng xanh!", "success");
+    }
+
+    function getUpcomingBirthdays(daysWindow = 14) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const results = [];
+      (membersData || []).forEach(m => {
+        if (!m.birthday) return;
+        const b = new Date(m.birthday);
+        if (isNaN(b.getTime())) return;
+        const nextBday = new Date(today.getFullYear(), b.getMonth(), b.getDate());
+        if (nextBday < today) nextBday.setFullYear(today.getFullYear() + 1);
+        const diffDays = Math.round((nextBday - today) / (1000 * 60 * 60 * 24));
+        if (diffDays >= 0 && diffDays <= daysWindow) {
+          results.push({ member: m, diffDays, dateLabel: `${String(b.getDate()).padStart(2, "0")}/${String(b.getMonth() + 1).padStart(2, "0")}` });
+        }
+      });
+      return results.sort((a, b) => a.diffDays - b.diffDays);
+    }
+
+    function renderBirthdayRadar() {
+      const card = document.getElementById("wallBirthdayRadarCard");
+      const listEl = document.getElementById("wallBirthdayRadarList");
+      if (!card || !listEl) return;
+      const upcoming = getUpcomingBirthdays(14);
+      if (!upcoming.length) {
+        card.classList.add("hidden");
+        return;
+      }
+      card.classList.remove("hidden");
+      listEl.innerHTML = upcoming.slice(0, 3).map(item => `
+        <div class="flex items-center justify-between gap-2 bg-white/90 px-2.5 py-1.5 rounded-xl border border-pink-200 text-xs">
+          <div class="min-w-0">
+            <p class="font-bold text-pastel-ink truncate">🎂 ${escapeHtml(item.member.full_name)}</p>
+            <p class="text-[10px] text-pastel-muted">${item.diffDays === 0 ? "Hôm nay!" : `Còn ${item.diffDays} ngày (${item.dateLabel})`}</p>
+          </div>
+          <button type="button" onclick="jumpToBirthdayGuestbook('${escapeHtml(item.member.full_name)}')" class="px-2 py-1 rounded-lg bg-pastel-pinkDeep text-white text-[10px] font-bold shrink-0 hover:bg-pink-600 transition">Chúc mừng</button>
+        </div>
+      `).join("");
+    }
+
+    function jumpToBirthdayGuestbook(memberName) {
+      openScrapbookSection("guestbook");
+      const msgBox = document.getElementById("gbMessageInput");
+      if (msgBox) {
+        msgBox.value = `🎂 Chúc mừng sinh nhật ${memberName} nhé! Chúc bạn tuổi mới thật nhiều niềm vui và kỷ niệm đẹp cùng 11T2! 🌸`;
+        msgBox.focus();
+      }
+    }
+
+    function getReactionActorKey() {
+      if (currentUser?.id) return `u_${currentUser.id}`;
+      let k = "";
+      try { k = localStorage.getItem("tx11t2_actor_key_v1") || ""; } catch (e) {}
+      if (!k) {
+        k = "g_" + Math.random().toString(36).slice(2, 10);
+        try { localStorage.setItem("tx11t2_actor_key_v1", k); } catch (e) {}
+      }
+      return k;
+    }
+
+    function loadLocalReactions() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(REACTIONS_LOCAL_KEY) || "{}");
+        return raw && typeof raw === "object" ? raw : {};
+      } catch (e) { return {}; }
+    }
+    function saveLocalReactions(map) {
+      try { localStorage.setItem(REACTIONS_LOCAL_KEY, JSON.stringify(map)); } catch (e) {}
+    }
+
+    async function syncReactionsFromSupabase() {
+      const localMap = loadLocalReactions();
+      if (!supabaseClient) { contentReactionsMap = localMap; return; }
+      try {
+        const { data, error } = await supabaseClient.from("content_reactions").select("*");
+        if (error) { isReactionsTableReady = false; contentReactionsMap = localMap; return; }
+        isReactionsTableReady = true;
+        const map = {};
+        (data || []).forEach(r => {
+          const key = `${r.target_type}:${r.target_id}`;
+          if (!map[key]) map[key] = {};
+          if (!map[key][r.emoji]) map[key][r.emoji] = [];
+          if (!map[key][r.emoji].includes(r.actor_key)) map[key][r.emoji].push(r.actor_key);
+        });
+        contentReactionsMap = map;
+        saveLocalReactions(map);
+      } catch (e) {
+        contentReactionsMap = localMap;
+      }
+    }
+
+    function buildReactionsBarHtml(targetType, targetId) {
+      const emojis = ["❤️", "😂", "🔥", "😭"];
+      const key = `${targetType}:${targetId}`;
+      const actor = getReactionActorKey();
+      const map = contentReactionsMap[key] || {};
+      return emojis.map(em => {
+        const actors = map[em] || [];
+        const reacted = actors.includes(actor);
+        return `<button type="button" onclick="toggleContentReaction('${escapeHtml(targetType)}', '${escapeHtml(String(targetId))}', '${em}', event)" class="px-2 py-0.5 rounded-full text-[11px] font-bold border transition flex items-center gap-1 ${reacted ? 'bg-pastel-pink text-pastel-pinkDeep border-pink-400 shadow-2xs' : 'bg-white/90 hover:bg-pink-50 text-pastel-ink border-pink-200'}"><span>${em}</span><span>${actors.length}</span></button>`;
+      }).join("");
+    }
+
+    async function toggleContentReaction(targetType, targetId, emoji, event) {
+      if (event) event.stopPropagation();
+      const key = `${targetType}:${targetId}`;
+      const actor = getReactionActorKey();
+      if (!contentReactionsMap[key]) contentReactionsMap[key] = {};
+      if (!contentReactionsMap[key][emoji]) contentReactionsMap[key][emoji] = [];
+      const arr = contentReactionsMap[key][emoji];
+      const idx = arr.indexOf(actor);
+      const isRemoving = idx !== -1;
+
+      if (isRemoving) arr.splice(idx, 1);
+      else arr.push(actor);
+      saveLocalReactions(contentReactionsMap);
+
+      if (targetType === "photo" && currentLightboxPhoto && String(currentLightboxPhoto.id) === String(targetId)) {
+        const lbBar = document.getElementById("lightboxReactionsBar");
+        if (lbBar) lbBar.innerHTML = buildReactionsBarHtml("photo", targetId);
+      } else if (targetType === "guestbook") {
+        renderGuestbookSection();
+      }
+
+      if (supabaseClient && isReactionsTableReady) {
+        try {
+          if (isRemoving) {
+            await supabaseClient.from("content_reactions").delete().match({ target_type: targetType, target_id: String(targetId), emoji, actor_key: actor });
+          } else {
+            await supabaseClient.from("content_reactions").insert({ target_type: targetType, target_id: String(targetId), emoji, actor_key: actor });
+          }
+        } catch (e) {}
+      }
+    }
+
+    function togglePolaroidFlip(event, btnEl) {
+      if (event) event.stopPropagation();
+      const inner = btnEl?.closest(".polaroid-flip-inner");
+      if (inner) inner.classList.toggle("is-flipped");
+    }
+
+    function toggleEventMusic(eventId, e) {
+      if (e) e.stopPropagation();
+      const ev = eventsData.find(x => String(x.id) === String(eventId));
+      const url = getEventMusicUrl(ev);
+      const evAudio = document.getElementById("eventMusicAudio");
+      if (!evAudio || !url) return;
+
+      if (currentPlayingEventId === String(eventId) && !evAudio.paused) {
+        evAudio.pause();
+        currentPlayingEventId = null;
+        renderTimelineSection();
+        return;
+      }
+
+      const bgMusic = document.getElementById("bgMusicAudio");
+      if (bgMusic && !bgMusic.paused) {
+        bgMusic.pause();
+        isMusicPlaying = false;
+        updateRadioUI();
+      }
+
+      evAudio.src = url;
+      evAudio.volume = radioTargetVolume;
+      evAudio.play().then(() => {
+        currentPlayingEventId = String(eventId);
+        renderTimelineSection();
+      }).catch(() => {
+        showToast("Không thể phát link nhạc này!", "warning");
+      });
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      document.body.classList.toggle("is-page-hidden", document.hidden);
+    });
 
     window.addEventListener("DOMContentLoaded", () => {
       let introAlreadySeen = false;
@@ -8432,9 +9450,13 @@ CREATE POLICY "Member or Admin can delete storage files"
         initIntroBootScreen();
       }
 
+      updateCountdownDisplay();
       initDroneWallCameraState();
       initLightboxTouchSwipe();
       renderHomeSection();
+      renderChalkboardNotice();
+      syncDeskNotesFromSupabase();
+      syncReactionsFromSupabase();
       initClassroomParallaxMouse();
       initWallParallaxMouse();
       initSupabaseApp();
