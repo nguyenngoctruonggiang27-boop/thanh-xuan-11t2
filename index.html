@@ -1405,6 +1405,30 @@
       animation: none !important;
     }
 
+    /* Khóa tương tác, cuộn & tạm dừng quạt trong lúc chuyển cảnh Portal (tối ưu 60fps iGPU) */
+    #section-map.is-flying .classroom-viewport-3d {
+      overflow: hidden !important;
+      pointer-events: none !important;
+    }
+    #section-map.is-flying,
+    #section-map.is-flying #wallHudOverlay,
+    #section-map.is-flying #classroomStage3D {
+      pointer-events: none !important;
+    }
+    #section-map.is-flying .ceiling-fan-spin,
+    #section-map.is-flying .orange-fan-blades {
+      animation-play-state: paused !important;
+    }
+
+    /* Nhịp 1 (0 -> 380ms): Wall HUD thu lùi nhẹ khi sương trắng tỏa sáng */
+    #wallHudOverlay {
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease;
+    }
+    #section-map.mode-wall.is-flying-to-classroom #wallHudOverlay {
+      opacity: 0;
+      transform: scale(0.92);
+    }
+
     /* Ở Màn Lớp Học: Chỉ cho phép lăn chuột cuộn riêng lòng lớp học */
     #section-map.mode-classroom .classroom-viewport-3d {
       overflow-y: auto !important;
@@ -1421,22 +1445,71 @@
     #section-map.mode-classroom #classroomStage3D {
       display: block !important;
     }
+
+    /* Nhịp 2 (380ms -> 1530ms): Camera Zoom-Out rộng kiểu Fruit Battlegrounds */
+    @keyframes fruitBattlegroundsZoomOut {
+      0% {
+        opacity: 0.72;
+        transform: perspective(1200px) translate3d(0, 6%, 0) scale(2.15);
+      }
+      100% {
+        opacity: 1;
+        transform: perspective(1200px) translate3d(0, 0, 0) scale(1);
+      }
+    }
+    @keyframes fruitBattlegroundsZoomOutMobile {
+      0% {
+        opacity: 0.72;
+        transform: perspective(1200px) translate3d(0, 6%, 0) scale(1.65);
+      }
+      100% {
+        opacity: 1;
+        transform: perspective(1200px) translate3d(0, 0, 0) scale(1);
+      }
+    }
     @keyframes classroomStageFadeSettle {
-      0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(1.03); }
+      0% { opacity: 0; transform: translate3d(0, 12px, 0) scale(1.03); }
       100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
-    #section-map.mode-classroom.is-flying #classroomStage3D {
-      animation: classroomStageFadeSettle 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    #section-map.mode-classroom.is-flying-to-classroom:not(.mode-2d) #classroomStage3D {
+      transform-origin: 50% 15% !important;
+      animation: fruitBattlegroundsZoomOut 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      will-change: transform, opacity;
     }
-    @keyframes wallPortalReturnSettle {
-      0% { opacity: 0.2; transform: scale(0.96); }
-      100% { opacity: 1; transform: scale(1); }
+    @media (max-width: 768px) {
+      #section-map.mode-classroom.is-flying-to-classroom:not(.mode-2d) #classroomStage3D {
+        animation: fruitBattlegroundsZoomOutMobile 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
     }
-    #section-map.mode-wall.is-flying #wallHudOverlay {
-      animation: wallPortalReturnSettle 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    #section-map.mode-classroom.mode-2d.is-flying-to-classroom #classroomStage3D {
+      animation: classroomStageFadeSettle 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* Màn sương thơ mộng chuyển cảnh Wall <-> Classroom (~0.9s) */
+    /* Chiều về (Classroom -> Wall): đẩy nhẹ về phía bảng xanh hòa vào sương trắng */
+    @keyframes classroomStagePushIn {
+      0% {
+        opacity: 1;
+        transform: perspective(1200px) translate3d(0, 0, 0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: perspective(1200px) translate3d(0, 4%, 0) scale(1.45);
+      }
+    }
+    #section-map.mode-classroom.is-flying-to-wall:not(.mode-2d) #classroomStage3D {
+      transform-origin: 50% 15% !important;
+      animation: classroomStagePushIn 0.38s cubic-bezier(0.4, 0, 1, 1) forwards;
+      will-change: transform, opacity;
+    }
+    @keyframes wallPortalReturnSettle {
+      0% { opacity: 0; transform: scale(0.94); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    #section-map.mode-wall.is-flying-to-wall #wallHudOverlay {
+      animation: wallPortalReturnSettle 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Màn sương trắng thơ mộng chuyển cảnh Wall <-> Classroom */
     .portal-mist-overlay {
       position: fixed;
       inset: 0;
@@ -1444,13 +1517,18 @@
       pointer-events: none;
       opacity: 0;
       transform: scale(1.05);
-      background: radial-gradient(circle at 50% 45%, #FFFFFF 0%, #FFFDF9 56%, #FFF5F7 100%);
-      transition: opacity 0.42s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      background: radial-gradient(circle at 50% 45%, #FFFFFF 0%, #FFFDF9 56%, #FFF2F6 100%);
+      transition: opacity 0.38s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: opacity, transform;
     }
     .portal-mist-overlay.is-active {
       opacity: 1;
       transform: scale(1);
+    }
+    .portal-mist-overlay.is-clearing {
+      opacity: 0;
+      transform: scale(1.22);
+      transition: opacity 1.1s cubic-bezier(0.16, 1, 0.3, 1), transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     /* Tối ưu GPU cho Intel HD 4600: Dừng quạt khi ẩn tab, mở modal/thẻ bàn hoặc bật Siêu mượt */
@@ -2352,6 +2430,20 @@
       z-index: 10;
       background: #130D1D;
     }
+    @keyframes introKenBurnsZoomOut {
+      0% { transform: scale(1.14); opacity: 0.72; }
+      15% { opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .intro-kenburns-img {
+      animation: introKenBurnsZoomOut 2.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      will-change: transform, opacity;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .intro-kenburns-img {
+        animation: none !important;
+      }
+    }
     .intro-transition-flash {
       position: absolute;
       inset: 0;
@@ -2393,25 +2485,33 @@
           CLASS: 11T2 | NIÊN KHÓA: 2025–2028
         </span>
       </div>
-      <button id="introSkipBtn"
-              type="button"
-              onclick="finishIntroBootScreen('skipped')"
-              class="hidden px-3.5 py-1.5 rounded-full bg-black/60 hover:bg-pastel-pinkDeep text-white border border-pink-200/70 text-xs font-mono font-extrabold tracking-wider shadow-lg transition cursor-pointer">
-        SKIP &gt;&gt;
-      </button>
+      <div class="flex items-center gap-2">
+        <button id="introMuteBtn"
+                type="button"
+                onclick="toggleIntroVideoMute()"
+                class="hidden px-3 py-1.5 rounded-full bg-black/60 hover:bg-white/20 text-white border border-sky-200/60 text-xs font-mono font-bold tracking-wider shadow-lg transition cursor-pointer">
+          🔊 Tiếng: BẬT
+        </button>
+        <button id="introSkipBtn"
+                type="button"
+                onclick="finishIntroBootScreen('skipped')"
+                class="hidden px-3.5 py-1.5 rounded-full bg-black/60 hover:bg-pastel-pinkDeep text-white border border-pink-200/70 text-xs font-mono font-extrabold tracking-wider shadow-lg transition cursor-pointer">
+          SKIP &gt;&gt;
+        </button>
+      </div>
     </div>
 
-    <!-- PLAYBACK LAYER (FULLSCREEN VIDEO OR 5S FALLBACK SLIDESHOW) -->
+    <!-- PLAYBACK LAYER (FULLSCREEN VIDEO OR FULL-BLEED KEN BURNS SHOWCASE) -->
     <div id="introPlaybackView" class="intro-playback-layer hidden modal-flex-host items-center justify-center overflow-hidden">
       <video id="introBootVideo"
              playsinline
              webkit-playsinline
              preload="metadata"
-             class="hidden w-full h-full object-contain sm:object-cover bg-[#130D1D]"></video>
+             class="hidden w-full h-full object-cover object-center bg-[#130D1D]"></video>
 
       <div id="introFallbackSlideshow"
-           class="hidden w-full h-full modal-flex-host flex-col items-center justify-center px-4 py-16 sm:px-8 relative overflow-hidden">
-        <div id="introFallbackSlideContent" class="w-full max-w-3xl mx-auto"></div>
+           class="hidden w-full h-full relative overflow-hidden">
+        <div id="introFallbackSlideContent" class="w-full h-full relative"></div>
       </div>
     </div>
 
@@ -2788,6 +2888,71 @@
               <li>Vào GitHub, cập nhật file <code>index.html</code> mới và Commit để Vercel tự động Deploy.</li>
             </ol>
             <div class="pt-2"><label class="block text-xs font-bold mb-1">Mã SQL (Bao gồm bảng classroom_desks cho Sơ đồ lớp 3D):</label><textarea id="sqlSchemaPreviewBox" readonly rows="8" class="w-full p-3 rounded bg-gray-900 text-emerald-300 font-mono text-[11px]"></textarea></div>
+          </div>
+
+          <div id="adminIntroVideoSection" class="bg-pastel-cream p-5 rounded-2xl border-2 border-pink-200 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-hand text-xl font-bold">🎬 3. Video Intro Mở Đầu (Khi bấm START)</h3>
+              <span id="adminIntroVideoStatusBadge" class="text-xs px-2.5 py-1 rounded-full bg-white border border-pink-200 text-pastel-ink font-bold">⏳ Đang kiểm tra nguồn video...</span>
+            </div>
+            <p class="text-xs text-pastel-ink/80">
+              Ưu tiên 3 tầng: <strong>1. Video Admin cấu hình (Supabase)</strong> → <strong>2. File local <code>./intro-11t2.mp4</code></strong> → <strong>3. Full-Bleed Ken Burns Showcase</strong>. Hỗ trợ video edit CapCut (.mp4 / .webm, tối đa 50MB).
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-white p-4 rounded-xl border border-pink-200 space-y-2.5">
+                <label class="block text-xs font-bold text-pastel-ink">📤 Tải trực tiếp file Video (.mp4 / .webm ≤ 50MB)</label>
+                <input id="adminIntroVideoFileInput"
+                       type="file"
+                       accept="video/mp4,video/webm,.mp4,.webm"
+                       onchange="handleAdminIntroVideoFileSelected(this)"
+                       class="block w-full text-xs text-pastel-ink file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-pastel-pink file:text-pastel-ink hover:file:bg-pastel-pinkDark cursor-pointer">
+                <div id="adminIntroVideoProgressWrap" class="hidden space-y-1 pt-1">
+                  <div class="flex justify-between text-[11px] font-mono font-bold text-pastel-pinkDeep">
+                    <span>Đang tải video lên Supabase Storage...</span>
+                    <span id="adminIntroVideoProgressText">0%</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-pink-100 overflow-hidden">
+                    <div id="adminIntroVideoProgressBar" class="h-full bg-pastel-pinkDeep transition-all duration-150" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-white p-4 rounded-xl border border-pink-200 space-y-2.5">
+                <label class="block text-xs font-bold text-pastel-ink">🔗 Hoặc dán link Video MP4/WebM bên ngoài</label>
+                <div class="flex gap-2">
+                  <input id="adminIntroVideoUrlInput"
+                         type="url"
+                         placeholder="https://.../intro-11t2.mp4"
+                         class="flex-1 min-w-0 px-3 py-2 rounded-lg bg-pastel-cream/50 border border-pink-200 text-xs">
+                  <button type="button"
+                          onclick="saveAdminIntroVideoUrl()"
+                          class="shrink-0 px-3.5 py-2 rounded-lg bg-pastel-pinkDeep text-white text-xs font-bold hover:opacity-90 transition cursor-pointer">
+                    💾 Lưu
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <video id="adminIntroVideoPreview"
+                   controls
+                   playsinline
+                   preload="metadata"
+                   class="hidden w-full max-h-60 rounded-xl bg-black border border-pink-200"></video>
+
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button"
+                      onclick="previewIntroFromAdmin()"
+                      class="px-4 py-2 rounded-xl bg-pastel-blue text-pastel-ink text-xs font-bold border border-sky-200 hover:bg-sky-200/70 transition cursor-pointer">
+                🎬 Xem thử Intro ngay
+              </button>
+              <button type="button"
+                      id="adminIntroVideoRemoveBtn"
+                      onclick="removeAdminIntroVideoConfig()"
+                      class="px-4 py-2 rounded-xl bg-white text-rose-600 text-xs font-bold border border-rose-200 hover:bg-rose-50 transition cursor-pointer">
+                🗑️ Gỡ video (dùng lại mặc định)
+              </button>
+            </div>
           </div>
         </div>
 
@@ -3983,6 +4148,8 @@
     let isFinishingIntro = false;
     let introVideoPreloadFailed = false;
     let introResolvedVideoSrc = "./intro-11t2.mp4";
+    let introVideoSourceTier = "none";
+    let isIntroVideoMuted = false;
     let introProbeCancelFn = null;
     let introVideoCleanupFn = null;
     let introFallbackRafId = null;
@@ -3991,6 +4158,8 @@
 
     let currentAppMode = "wall"; // "wall" (Bức Tường Kỷ Niệm) hoặc "classroom" (Sơ đồ Lớp 3D)
     let isTransitioningPortal = false;
+    let portalMidTimerId = null;
+    let portalEndTimerId = null;
     let isClassroomRenderDirty = true;
     let isClassroom2DMode = localStorage.getItem("tx11t2_classroom_view_mode") === "2d";
     let isUltraSmoothMode = localStorage.getItem("tx11t2_ultra_smooth") !== "0";
@@ -4091,7 +4260,7 @@
         const totalSeats = (classroomRowCount || 6) * 8;
         let occCount = 0;
         Object.keys(desksDataMap).forEach(k => {
-          if (k !== "teacher-desk" && isDeskOccupied(desksDataMap[k])) occCount++;
+          if (isSeatDeskId(k) && isDeskOccupied(desksDataMap[k])) occCount++;
         });
         seatsEl.textContent = `${occCount}/${totalSeats} Chỗ • Sẵn Sàng`;
       }
@@ -4132,6 +4301,7 @@
       const video = document.getElementById("introBootVideo");
       if (!video) {
         introVideoPreloadFailed = true;
+        introVideoSourceTier = "none";
         setIntroProgress(100, "Sẵn sàng khởi động Thanh Xuân T2");
         return;
       }
@@ -4140,9 +4310,16 @@
         introProbeCancelFn = null;
       }
 
-      const candidates = window.location.protocol === "file:"
-        ? ["./intro-11t2.mp4"]
-        : ["./intro-11t2.mp4", "/intro-11t2.mp4"];
+      const candidates = [];
+      const supaVideoUrl = String(desksDataMap["intro-video-config"]?.photo_url || "").trim();
+      if (supaVideoUrl) {
+        candidates.push({ src: supaVideoUrl, tier: "supabase" });
+      }
+      candidates.push({ src: "./intro-11t2.mp4", tier: "local" });
+      if (window.location.protocol !== "file:") {
+        candidates.push({ src: "/intro-11t2.mp4", tier: "local" });
+      }
+
       let idx = 0;
       let cancelled = false;
       let currentCleanup = null;
@@ -4155,23 +4332,30 @@
         }
         if (idx >= candidates.length) {
           introVideoPreloadFailed = true;
+          introVideoSourceTier = "none";
           try {
             video.removeAttribute("src");
             video.load();
           } catch (e) {}
-          setIntroProgress(100, "Chế độ Slideshow Kỷ Niệm Sẵn Sàng");
+          setIntroProgress(100, "Chế độ Trình chiếu Kỷ Niệm Sẵn Sàng");
           return;
         }
 
-        const candidateSrc = candidates[idx++];
+        const candidate = candidates[idx++];
         setIntroProgress(55, "Đang kiểm tra video giới thiệu 11T2...");
 
         const onLoadedMeta = () => {
           if (cancelled) return;
           if (currentCleanup) { currentCleanup(); currentCleanup = null; }
           introVideoPreloadFailed = false;
-          introResolvedVideoSrc = candidateSrc;
-          setIntroProgress(100, "Video Intro 11T2 đã sẵn sàng • Nhấn START");
+          introResolvedVideoSrc = candidate.src;
+          introVideoSourceTier = candidate.tier;
+          setIntroProgress(
+            100,
+            candidate.tier === "supabase"
+              ? "Video Intro 11T2 (Admin) đã sẵn sàng • Nhấn START"
+              : "Video Intro 11T2 đã sẵn sàng • Nhấn START"
+          );
         };
         const onProbeError = () => {
           if (cancelled) return;
@@ -4187,7 +4371,7 @@
 
         video.muted = true;
         video.preload = "metadata";
-        video.src = candidateSrc;
+        video.src = candidate.src;
         try { video.load(); } catch (e) {}
       };
 
@@ -4202,6 +4386,21 @@
       tryNext();
     }
 
+    function updateIntroMuteBtnUI() {
+      const muteBtn = document.getElementById("introMuteBtn");
+      if (!muteBtn) return;
+      muteBtn.textContent = isIntroVideoMuted ? "🔇 Tiếng: TẮT" : "🔊 Tiếng: BẬT";
+    }
+
+    function toggleIntroVideoMute() {
+      isIntroVideoMuted = !isIntroVideoMuted;
+      const video = document.getElementById("introBootVideo");
+      if (video) {
+        video.muted = isIntroVideoMuted;
+      }
+      updateIntroMuteBtnUI();
+    }
+
     function initIntroBootScreen() {
       const bootEl = document.getElementById("introBootScreen");
       if (!bootEl) return;
@@ -4214,12 +4413,15 @@
       setElementFlexVisible("introIdleView", true);
       setElementFlexVisible("introPlaybackView", false);
       document.getElementById("introSkipBtn")?.classList.add("hidden");
+      document.getElementById("introMuteBtn")?.classList.add("hidden");
       document.getElementById("introBootVideo")?.classList.add("hidden");
       setElementFlexVisible("introFallbackSlideshow", false);
 
       isFinishingIntro = false;
       isIntroPlaying = false;
       introVideoPreloadFailed = false;
+      isIntroVideoMuted = false;
+      updateIntroMuteBtnUI();
       setIntroProgress(40, "Đã nạp giao diện HUD 11T2...");
       updateIntroTelemetry();
       probeIntroVideoCandidate();
@@ -4244,6 +4446,7 @@
 
       const bootEl = document.getElementById("introBootScreen");
       const skipBtn = document.getElementById("introSkipBtn");
+      const muteBtn = document.getElementById("introMuteBtn");
       const video = document.getElementById("introBootVideo");
 
       bootEl?.classList.add("is-playing");
@@ -4252,12 +4455,16 @@
       skipBtn?.classList.remove("hidden");
 
       if (introVideoPreloadFailed || !video) {
+        muteBtn?.classList.add("hidden");
         startIntroFallbackSlideshow();
         return;
       }
 
       setElementFlexVisible("introFallbackSlideshow", false);
       video.classList.remove("hidden");
+      isIntroVideoMuted = false;
+      updateIntroMuteBtnUI();
+      muteBtn?.classList.remove("hidden");
 
       if (video.getAttribute("src") !== introResolvedVideoSrc) {
         video.src = introResolvedVideoSrc;
@@ -4332,11 +4539,11 @@
             if (!hasStartedPlaying && !isFinishingIntro && (video.paused || video.readyState < 3)) {
               startIntroFallbackSlideshow();
             }
-          }, 2000);
+          }, 2500);
         } else {
           startIntroFallbackSlideshow();
         }
-      }, 2500);
+      }, 4500);
     }
 
     function startIntroFallbackSlideshow() {
@@ -4350,6 +4557,8 @@
         clearTimeout(introTimeoutId);
         introTimeoutId = null;
       }
+
+      document.getElementById("introMuteBtn")?.classList.add("hidden");
 
       const video = document.getElementById("introBootVideo");
       if (video) {
@@ -4376,78 +4585,72 @@
 
       const realPhotos = photosData
         .filter(p => p && p.public_url && !isVideoMediaUrl(p.public_url))
-        .slice(0, 6);
+        .slice(0, 3);
 
       const slidesHtml = [];
+      let durationMs = 3500;
+
       if (realPhotos.length > 0) {
+        durationMs = realPhotos.length * 2200;
         realPhotos.forEach((p, idx) => {
           const alb = albumsData.find(a => a.slug === p.album_slug);
           slidesHtml.push(`
-            <div class="rounded-3xl bg-white/10 border-2 border-pink-200/50 p-3 sm:p-5 backdrop-blur-md shadow-2xl max-w-2xl mx-auto">
-              <div class="flex items-center justify-between text-[10px] sm:text-xs font-mono text-sky-200 mb-2.5 px-1">
-                <span>MEMORY TELEMETRY // 0${idx + 1}</span>
-                <span>${escapeHtml(alb ? `${alb.icon || '📔'} ${alb.title}` : 'Album 11T2')}</span>
-              </div>
-              <div class="aspect-[16/10] w-full rounded-2xl overflow-hidden bg-black/40 border border-white/20">
-                <img src="${escapeHtml(p.public_url)}" alt="${escapeHtml(p.caption || 'Kỷ niệm 11T2')}" class="w-full h-full object-cover">
-              </div>
-              <div class="pt-3 flex flex-wrap items-center justify-between gap-2 px-1">
-                <p class="font-hand text-base sm:text-xl font-bold text-white truncate">${escapeHtml(p.caption || 'Khoảnh khắc Thanh Xuân T2')}</p>
-                <span class="text-xs text-pink-200 font-semibold">${escapeHtml(p.uploader_name || 'Thành viên 11T2')}</span>
+            <div class="relative w-full h-full overflow-hidden bg-[#130D1D]">
+              <img src="${escapeHtml(p.public_url)}"
+                   alt="${escapeHtml(p.caption || 'Kỷ niệm 11T2')}"
+                   class="w-full h-full object-cover object-center intro-kenburns-img">
+              <div class="absolute inset-0 bg-gradient-to-t from-[#130D1D]/90 via-[#130D1D]/20 to-black/35 pointer-events-none"></div>
+              <div class="absolute bottom-20 sm:bottom-24 left-4 right-4 sm:left-10 sm:right-10 max-w-3xl mx-auto">
+                <div class="rounded-2xl bg-black/40 border border-pink-200/35 px-4 py-3 sm:px-5 sm:py-4 backdrop-blur-xs shadow-2xl">
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-xs font-mono text-sky-200 mb-1">
+                    <span>T2-SPACE SHOWCASE // 0${idx + 1} / 0${realPhotos.length}</span>
+                    <span>${escapeHtml(alb ? `${alb.icon || '📔'} ${alb.title}` : 'Album 11T2')}</span>
+                  </div>
+                  <p class="font-hand text-lg sm:text-2xl font-bold text-white truncate">${escapeHtml(p.caption || 'Khoảnh khắc Thanh Xuân 11T2')}</p>
+                  <p class="text-xs text-pink-200/90 font-semibold mt-0.5">${escapeHtml(p.uploader_name || 'Thành viên 11T2')}</p>
+                </div>
               </div>
             </div>
           `);
         });
       } else {
-        const albumTags = albumsData.slice(0, 4).map(a =>
-          `<span class="px-2.5 py-1 rounded-full bg-white/15 border border-pink-200/40 text-xs font-bold text-pink-100">${escapeHtml(a.icon || '📔')} ${escapeHtml(a.title)}</span>`
-        ).join("");
-        const occSeats = Object.keys(desksDataMap).filter(k => k !== "teacher-desk" && isDeskOccupied(desksDataMap[k])).length;
+        durationMs = 3500;
+        const occSeats = Object.keys(desksDataMap).filter(k => isSeatDeskId(k) && isDeskOccupied(desksDataMap[k])).length;
+        const totalSeats = (classroomRowCount || 6) * 8;
 
         slidesHtml.push(`
-          <div class="rounded-3xl bg-white/10 border-2 border-pink-200/50 p-6 sm:p-8 text-center backdrop-blur-md shadow-2xl space-y-4">
-            <img src="./logo.jpg?v=2" onerror="this.style.display='none'" alt="Logo 11T2" class="w-20 h-20 rounded-2xl object-cover mx-auto border-2 border-white shadow-lg">
-            <p class="text-xs font-mono tracking-[0.2em] uppercase text-sky-200">T2-SPACE ARCHIVE BOOT</p>
-            <h3 class="font-hand text-3xl sm:text-4xl font-bold text-white">Thanh Xuân T2 2025–2028</h3>
-            <p class="text-sm text-pink-100/90 max-w-lg mx-auto">Sổ lưu niệm trực tuyến chính thức — Nơi lưu giữ kỷ niệm học đường và sơ đồ lớp 3D.</p>
-          </div>
-        `);
-        slidesHtml.push(`
-          <div class="rounded-3xl bg-white/10 border-2 border-sky-200/50 p-6 sm:p-8 text-center backdrop-blur-md shadow-2xl space-y-4">
-            <p class="text-xs font-mono tracking-[0.2em] uppercase text-pink-200">ALBUM ARCHIVE // ${albumsData.length} DANH MỤC</p>
-            <h3 class="font-hand text-2xl sm:text-3xl font-bold text-white">Bộ Sưu Tập Kỷ Niệm Lớp 11T2</h3>
-            <div class="flex flex-wrap items-center justify-center gap-2 pt-1">${albumTags}</div>
-          </div>
-        `);
-        slidesHtml.push(`
-          <div class="rounded-3xl bg-white/10 border-2 border-purple-200/50 p-6 sm:p-8 text-center backdrop-blur-md shadow-2xl space-y-4">
-            <p class="text-xs font-mono tracking-[0.2em] uppercase text-emerald-200">CLASS TELEMETRY READY</p>
-            <div class="grid grid-cols-3 gap-2.5 max-w-md mx-auto">
-              <div class="rounded-2xl bg-black/30 p-3 border border-white/15">
-                <span class="block font-hand text-2xl font-bold text-pink-200">${membersData.length}</span>
-                <span class="text-[11px] text-white/80">Thành viên</span>
-              </div>
-              <div class="rounded-2xl bg-black/30 p-3 border border-white/15">
-                <span class="block font-hand text-2xl font-bold text-sky-200">${eventsData.length}</span>
-                <span class="text-[11px] text-white/80">Sự kiện</span>
-              </div>
-              <div class="rounded-2xl bg-black/30 p-3 border border-white/15">
-                <span class="block font-hand text-2xl font-bold text-amber-200">${occSeats}/48</span>
-                <span class="text-[11px] text-white/80">Hộc bàn 3D</span>
+          <div class="w-full h-full flex items-center justify-center px-4 py-16">
+            <div class="rounded-3xl bg-white/10 border-2 border-pink-200/50 p-6 sm:p-8 text-center backdrop-blur-xs shadow-2xl space-y-4 max-w-xl w-full intro-kenburns-img">
+              <img src="./logo.jpg?v=2" onerror="this.style.display='none'" alt="Logo 11T2" class="w-20 h-20 rounded-2xl object-cover mx-auto border-2 border-white shadow-lg">
+              <p class="text-xs font-mono tracking-[0.2em] uppercase text-sky-200">T2-SPACE ARCHIVE BOOT</p>
+              <h3 class="font-hand text-3xl sm:text-4xl font-bold text-white">Thanh Xuân 11T2 2025–2028</h3>
+              <p class="text-sm text-pink-100/90 max-w-md mx-auto">Sổ lưu niệm trực tuyến chính thức — Nơi lưu giữ kỷ niệm học đường và sơ đồ lớp 3D.</p>
+              <div class="grid grid-cols-3 gap-2.5 max-w-md mx-auto pt-2">
+                <div class="rounded-2xl bg-black/35 p-2.5 border border-white/15">
+                  <span class="block font-hand text-2xl font-bold text-pink-200">${membersData.length}</span>
+                  <span class="text-[11px] text-white/80">Thành viên</span>
+                </div>
+                <div class="rounded-2xl bg-black/35 p-2.5 border border-white/15">
+                  <span class="block font-hand text-2xl font-bold text-sky-200">${albumsData.length}</span>
+                  <span class="text-[11px] text-white/80">Album</span>
+                </div>
+                <div class="rounded-2xl bg-black/35 p-2.5 border border-white/15">
+                  <span class="block font-hand text-2xl font-bold text-amber-200">${occSeats}/${totalSeats}</span>
+                  <span class="text-[11px] text-white/80">Hộc bàn 3D</span>
+                </div>
               </div>
             </div>
           </div>
         `);
       }
 
-      const DURATION_MS = 5000;
       const startTime = performance.now();
       let lastSlideIdx = -1;
 
       const tick = (now) => {
         if (isFinishingIntro) return;
         const elapsed = now - startTime;
-        const progress = Math.min(1, elapsed / DURATION_MS);
+        const progress = Math.min(1, elapsed / durationMs);
         const slideIdx = Math.min(slidesHtml.length - 1, Math.floor(progress * slidesHtml.length));
 
         if (slideIdx !== lastSlideIdx) {
@@ -4455,9 +4658,9 @@
           slideContainer.innerHTML = slidesHtml[slideIdx];
         }
 
-        setIntroProgress(progress * 100, "Đang trình chiếu kỷ niệm 11T2...");
+        setIntroProgress(progress * 100, realPhotos.length > 0 ? "Đang trình chiếu kỷ niệm 11T2..." : "Đang khởi động không gian 11T2...");
 
-        if (elapsed >= DURATION_MS) {
+        if (elapsed >= durationMs) {
           finishIntroBootScreen("fallback_ended");
           return;
         }
@@ -4534,6 +4737,8 @@
       isFinishingIntro = false;
       isIntroPlaying = false;
       introVideoPreloadFailed = false;
+      isIntroVideoMuted = false;
+      updateIntroMuteBtnUI();
 
       const slideContent = document.getElementById("introFallbackSlideContent");
       if (slideContent) slideContent.innerHTML = "";
@@ -4541,6 +4746,7 @@
       setElementFlexVisible("introIdleView", true);
       setElementFlexVisible("introPlaybackView", false);
       document.getElementById("introSkipBtn")?.classList.add("hidden");
+      document.getElementById("introMuteBtn")?.classList.add("hidden");
       document.getElementById("introBootVideo")?.classList.add("hidden");
       setElementFlexVisible("introFallbackSlideshow", false);
 
@@ -4819,6 +5025,12 @@
         });
         desksDataMap = nextMap;
         classroomRowCount = maxRowDetected;
+        if (!isIntroCompleted && !isIntroPlaying && !isFinishingIntro) {
+          probeIntroVideoCandidate();
+        }
+        if (typeof renderAdminIntroVideoSection === "function") {
+          renderAdminIntroVideoSection();
+        }
       } catch (err) {
         console.warn("Không thể tải dữ liệu bàn học:", err);
       }
@@ -5288,7 +5500,19 @@
     // ============================================================================
     // QUẢN LÝ NGỦ ĐÔNG 3D STAGE & CHUYỂN CẢNH CỔNG SƠ ĐỒ LỚP 11T2
     // ============================================================================
+    function clearPortalTimers() {
+      if (portalMidTimerId) {
+        clearTimeout(portalMidTimerId);
+        portalMidTimerId = null;
+      }
+      if (portalEndTimerId) {
+        clearTimeout(portalEndTimerId);
+        portalEndTimerId = null;
+      }
+    }
+
     function syncWallAndBoardGeometry(animate = false) {
+      if (isTransitioningPortal) return;
       const stage = document.getElementById("classroomStage3D");
       const hud = document.getElementById("wallHudOverlay");
       const chalkText = document.getElementById("chalkboardTraditionalContent");
@@ -5330,6 +5554,7 @@
     function enterClassroom3D() {
       if (isTransitioningPortal || currentAppMode === "classroom") return;
       isTransitioningPortal = true;
+      clearPortalTimers();
 
       closeScrapbookDrawer();
       playClassroomSynthesizedSfx("portal_pullout");
@@ -5338,11 +5563,20 @@
       const viewport = document.getElementById("classroomViewport3D");
       const wallOverlay = document.getElementById("wallHudOverlay");
       const mistOverlay = document.getElementById("portalMistOverlay");
+      const stage = document.getElementById("classroomStage3D");
 
-      if (mapSection) mapSection.classList.add("is-flying");
-      if (mistOverlay) mistOverlay.classList.add("is-active");
+      if (mapSection) {
+        mapSection.classList.remove("is-flying-to-wall");
+        mapSection.classList.add("is-flying", "is-flying-to-classroom");
+      }
+      if (mistOverlay) {
+        mistOverlay.classList.remove("is-clearing");
+        mistOverlay.classList.add("is-active");
+      }
 
-      setTimeout(() => {
+      // Nhịp 1 -> Nhịp 2 (380ms): Chuyển sang mode-classroom, mở sương & chạy Fruit Battlegrounds Zoom-Out
+      portalMidTimerId = setTimeout(() => {
+        portalMidTimerId = null;
         if (viewport) viewport.scrollTop = 0;
 
         if (mapSection) {
@@ -5365,24 +5599,40 @@
           renderMapSection();
         }
 
-        requestAnimationFrame(() => {
-          syncWallAndBoardGeometry(false);
-        });
+        if (stage && !isClassroom2DMode) {
+          stage.style.transition = "none";
+          stage.style.transformOrigin = "50% 15%";
+          stage.style.transform = "";
+        }
 
         updateClassroomDynamicIsland(null, "11T2 • Góc nhìn 2 dãy từ cuối lớp");
 
-        if (mistOverlay) mistOverlay.classList.remove("is-active");
-      }, 400);
+        if (mistOverlay) {
+          mistOverlay.classList.remove("is-active");
+          mistOverlay.classList.add("is-clearing");
+        }
+      }, 380);
 
-      setTimeout(() => {
+      // Kết thúc chuyển cảnh (380ms + 1150ms = 1530ms): Mở khóa tương tác, trả transformOrigin & sync geometry
+      portalEndTimerId = setTimeout(() => {
+        portalEndTimerId = null;
         isTransitioningPortal = false;
-        if (mapSection) mapSection.classList.remove("is-flying");
+        if (mapSection) {
+          mapSection.classList.remove("is-flying", "is-flying-to-classroom");
+        }
+        if (mistOverlay) {
+          mistOverlay.classList.remove("is-active", "is-clearing");
+        }
+        if (stage) {
+          stage.style.transformOrigin = "50% 50%";
+        }
+        syncWallAndBoardGeometry(false);
         if (pendingFocusDeskIdAfterPortal) {
           const targetDesk = pendingFocusDeskIdAfterPortal;
           pendingFocusDeskIdAfterPortal = null;
           focusCameraOnDesk(targetDesk);
         }
-      }, 900);
+      }, 1530);
     }
 
     function returnToWallPortal(targetSection = "home") {
@@ -5393,6 +5643,7 @@
         return;
       }
       isTransitioningPortal = true;
+      clearPortalTimers();
 
       if (currentFocusedDeskId) {
         resetClassroomCamera();
@@ -5405,10 +5656,17 @@
       const wallOverlay = document.getElementById("wallHudOverlay");
       const mistOverlay = document.getElementById("portalMistOverlay");
 
-      if (mapSection) mapSection.classList.add("is-flying");
-      if (mistOverlay) mistOverlay.classList.add("is-active");
+      if (mapSection) {
+        mapSection.classList.remove("is-flying-to-classroom");
+        mapSection.classList.add("is-flying", "is-flying-to-wall");
+      }
+      if (mistOverlay) {
+        mistOverlay.classList.remove("is-clearing");
+        mistOverlay.classList.add("is-active");
+      }
 
-      setTimeout(() => {
+      portalMidTimerId = setTimeout(() => {
+        portalMidTimerId = null;
         if (viewport) viewport.scrollTop = 0;
 
         if (mapSection) {
@@ -5427,22 +5685,28 @@
         currentSection = "home";
         updateMobileBottomNavActive();
 
-        requestAnimationFrame(() => {
-          syncWallAndBoardGeometry(false);
-        });
-
         updateClassroomDynamicIsland(null, "11T2 • Bức Tường Kỷ Niệm");
 
-        if (mistOverlay) mistOverlay.classList.remove("is-active");
-      }, 400);
+        if (mistOverlay) {
+          mistOverlay.classList.remove("is-active");
+          mistOverlay.classList.add("is-clearing");
+        }
+      }, 380);
 
-      setTimeout(() => {
+      portalEndTimerId = setTimeout(() => {
+        portalEndTimerId = null;
         isTransitioningPortal = false;
-        if (mapSection) mapSection.classList.remove("is-flying");
+        if (mapSection) {
+          mapSection.classList.remove("is-flying", "is-flying-to-wall");
+        }
+        if (mistOverlay) {
+          mistOverlay.classList.remove("is-active", "is-clearing");
+        }
+        syncWallAndBoardGeometry(false);
         if (targetSection && targetSection !== "home") {
           openScrapbookSection(targetSection);
         }
-      }, 900);
+      }, 1100);
     }
 
     function initDroneWallCameraState() {
@@ -5508,8 +5772,272 @@
       document.querySelectorAll(".admin-tab-btn").forEach(btn => btn.className = "admin-tab-btn px-4 py-2 rounded-xl bg-pastel-cream text-pastel-ink font-bold text-sm border border-pink-200 hover:bg-pastel-pink/40 transition");
       document.getElementById(`admin-tab-${tabId}`)?.classList.remove("hidden");
       document.getElementById(`tab-${tabId}`).className = "admin-tab-btn active px-4 py-2 rounded-xl bg-pastel-pinkDeep text-white font-bold text-sm shadow-sm transition";
+      if (tabId === 'system') renderAdminIntroVideoSection();
       if (tabId === 'users' && isAdminUser()) refreshAdminUsersList();
       if (tabId === 'visits' && isAdminUser()) refreshAdminVisitLogs();
+    }
+
+    function renderAdminIntroVideoSection() {
+      const badge = document.getElementById("adminIntroVideoStatusBadge");
+      const urlInput = document.getElementById("adminIntroVideoUrlInput");
+      const previewEl = document.getElementById("adminIntroVideoPreview");
+      const removeBtn = document.getElementById("adminIntroVideoRemoveBtn");
+      if (!badge && !urlInput && !previewEl) return;
+
+      const rec = desksDataMap["intro-video-config"];
+      const supaUrl = String(rec?.photo_url || "").trim();
+
+      if (urlInput && document.activeElement !== urlInput) {
+        urlInput.value = supaUrl;
+      }
+
+      if (badge) {
+        if (supaUrl) {
+          badge.className = "text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold";
+          badge.textContent = "✅ Đang dùng Video Admin (Supabase)";
+        } else if (!introVideoPreloadFailed && introVideoSourceTier === "local") {
+          badge.className = "text-xs px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 border border-sky-200 font-bold";
+          badge.textContent = "📁 Đang dùng file local ./intro-11t2.mp4";
+        } else {
+          badge.className = "text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200 font-bold";
+          badge.textContent = "🎞️ Đang dùng Full-Bleed Ken Burns Showcase";
+        }
+      }
+
+      if (previewEl) {
+        const previewSrc = supaUrl || (!introVideoPreloadFailed ? introResolvedVideoSrc : "");
+        if (previewSrc) {
+          if (previewEl.getAttribute("src") !== previewSrc) {
+            previewEl.src = previewSrc;
+          }
+          previewEl.classList.remove("hidden");
+        } else {
+          previewEl.pause();
+          previewEl.removeAttribute("src");
+          previewEl.classList.add("hidden");
+        }
+      }
+
+      if (removeBtn) {
+        removeBtn.disabled = !supaUrl;
+        removeBtn.classList.toggle("opacity-50", !supaUrl);
+        removeBtn.classList.toggle("cursor-not-allowed", !supaUrl);
+      }
+    }
+
+    async function upsertAdminIntroVideoConfig(photoUrl, storagePath) {
+      if (!supabaseClient || !isDbConnected) {
+        showToast("Chưa kết nối Supabase!", "error");
+        return false;
+      }
+      if (!isAdminUser()) {
+        showToast("Chỉ Admin mới có quyền cập nhật Video Intro!", "error");
+        return false;
+      }
+
+      const payload = {
+        desk_id: "intro-video-config",
+        desk_type: "system",
+        group_num: 0,
+        row_num: 0,
+        is_occupied: false,
+        photo_url: photoUrl || "",
+        storage_path: storagePath || "",
+        updated_at: new Date().toISOString()
+      };
+
+      const { data, error } = await supabaseClient
+        .from("classroom_desks")
+        .upsert(payload, { onConflict: "desk_id" })
+        .select("*")
+        .single();
+
+      if (error) {
+        showToast(`Lỗi lưu cấu hình Video Intro: ${error.message}`, "error");
+        return false;
+      }
+
+      desksDataMap["intro-video-config"] = data || payload;
+      if (!isIntroCompleted && !isIntroPlaying && !isFinishingIntro) {
+        probeIntroVideoCandidate();
+      }
+      renderAdminIntroVideoSection();
+      return true;
+    }
+
+    async function handleAdminIntroVideoFileSelected(inputEl) {
+      const file = inputEl?.files?.[0];
+      if (!file) return;
+
+      if (!supabaseClient || !isDbConnected) {
+        showToast("Chưa kết nối Supabase!", "error");
+        inputEl.value = "";
+        return;
+      }
+      if (!isAdminUser()) {
+        showToast("Chỉ Admin mới có quyền tải Video Intro!", "error");
+        inputEl.value = "";
+        return;
+      }
+
+      const maxBytes = 50 * 1024 * 1024;
+      if (file.size > maxBytes) {
+        showToast("Video vượt quá giới hạn 50MB! Vui lòng nén nhẹ hơn.", "error");
+        inputEl.value = "";
+        return;
+      }
+
+      const fileExt = (file.name.split(".").pop() || "").toLowerCase();
+      const isValidType = ["mp4", "webm"].includes(fileExt) || file.type === "video/mp4" || file.type === "video/webm";
+      if (!isValidType) {
+        showToast("Chỉ hỗ trợ định dạng video .mp4 hoặc .webm!", "error");
+        inputEl.value = "";
+        return;
+      }
+
+      const progressWrap = document.getElementById("adminIntroVideoProgressWrap");
+      const progressBar = document.getElementById("adminIntroVideoProgressBar");
+      const progressText = document.getElementById("adminIntroVideoProgressText");
+      const setUploadProgress = (pct) => {
+        const p = Math.max(0, Math.min(100, Math.round(pct)));
+        if (progressBar) progressBar.style.width = `${p}%`;
+        if (progressText) progressText.textContent = `${p}%`;
+      };
+
+      try {
+        const { data: sessionData, error: sessionErr } = await supabaseClient.auth.getSession();
+        const accessToken = sessionData?.session?.access_token;
+        if (sessionErr || !accessToken) {
+          showToast("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại!", "error");
+          inputEl.value = "";
+          return;
+        }
+
+        const { url: supaUrl, anonKey } = getConfiguredCredentials();
+        if (!supaUrl || !anonKey) {
+          showToast("Thiếu cấu hình Supabase URL/Key!", "error");
+          inputEl.value = "";
+          return;
+        }
+
+        const safeExt = fileExt === "webm" ? "webm" : "mp4";
+        const storagePath = `intro/intro-11t2-${Date.now()}.${safeExt}`;
+        const encodedPath = storagePath.split("/").map(encodeURIComponent).join("/");
+        const uploadEndpoint = `${supaUrl.replace(/\/+$/, "")}/storage/v1/object/${STORAGE_BUCKET}/${encodedPath}`;
+
+        progressWrap?.classList.remove("hidden");
+        setUploadProgress(2);
+
+        await new Promise((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open("POST", uploadEndpoint, true);
+          xhr.setRequestHeader("Authorization", `Bearer ${accessToken}`);
+          xhr.setRequestHeader("apikey", anonKey);
+          xhr.setRequestHeader("x-upsert", "true");
+          xhr.setRequestHeader("Content-Type", file.type || (safeExt === "webm" ? "video/webm" : "video/mp4"));
+
+          xhr.upload.onprogress = (ev) => {
+            if (ev.lengthComputable && ev.total > 0) {
+              setUploadProgress((ev.loaded / ev.total) * 100);
+            }
+          };
+          xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) {
+              setUploadProgress(100);
+              resolve();
+            } else {
+              reject(new Error(xhr.responseText || `HTTP ${xhr.status}`));
+            }
+          };
+          xhr.onerror = () => reject(new Error("Lỗi kết nối mạng khi tải video"));
+          xhr.send(file);
+        });
+
+        const { data: pubData } = supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(storagePath);
+        const publicUrl = pubData?.publicUrl || "";
+        if (!publicUrl) {
+          throw new Error("Không lấy được Public URL sau khi tải lên");
+        }
+
+        const oldPath = String(desksDataMap["intro-video-config"]?.storage_path || "").trim();
+        const saved = await upsertAdminIntroVideoConfig(publicUrl, storagePath);
+        if (saved) {
+          if (oldPath && oldPath !== storagePath) {
+            await deleteStorageFilesSafely([oldPath]);
+          }
+          showToast("🎬 Đã tải lên & kích hoạt Video Intro mới!", "success");
+        } else {
+          await deleteStorageFilesSafely([storagePath]);
+        }
+      } catch (err) {
+        showToast(`Tải video thất bại: ${err.message || err}`, "error");
+      } finally {
+        inputEl.value = "";
+        setTimeout(() => {
+          progressWrap?.classList.add("hidden");
+          setUploadProgress(0);
+        }, 900);
+      }
+    }
+
+    async function saveAdminIntroVideoUrl() {
+      const inputEl = document.getElementById("adminIntroVideoUrlInput");
+      const rawUrl = String(inputEl?.value || "").trim();
+      if (!rawUrl) {
+        showToast("Vui lòng dán đường dẫn video MP4/WebM hợp lệ!", "error");
+        return;
+      }
+      if (!/^https?:\/\//i.test(rawUrl) && !rawUrl.startsWith("./") && !rawUrl.startsWith("/")) {
+        showToast("Đường dẫn video phải bắt đầu bằng https:// hoặc ./", "error");
+        return;
+      }
+      const oldPath = String(desksDataMap["intro-video-config"]?.storage_path || "").trim();
+      const saved = await upsertAdminIntroVideoConfig(rawUrl, "");
+      if (saved) {
+        if (oldPath) {
+          await deleteStorageFilesSafely([oldPath]);
+        }
+        showToast("💾 Đã lưu link Video Intro!", "success");
+      }
+    }
+
+    async function removeAdminIntroVideoConfig() {
+      const rec = desksDataMap["intro-video-config"];
+      if (!rec || !rec.photo_url) return;
+      if (!supabaseClient || !isDbConnected) {
+        showToast("Chưa kết nối Supabase!", "error");
+        return;
+      }
+      if (!isAdminUser()) {
+        showToast("Chỉ Admin mới có quyền gỡ Video Intro!", "error");
+        return;
+      }
+
+      const oldPath = String(rec.storage_path || "").trim();
+      const { error } = await supabaseClient
+        .from("classroom_desks")
+        .delete()
+        .eq("desk_id", "intro-video-config");
+
+      if (error) {
+        showToast(`Lỗi khi gỡ Video Intro: ${error.message}`, "error");
+        return;
+      }
+
+      delete desksDataMap["intro-video-config"];
+      if (oldPath) {
+        await deleteStorageFilesSafely([oldPath]);
+      }
+      if (!isIntroCompleted && !isIntroPlaying && !isFinishingIntro) {
+        probeIntroVideoCandidate();
+      }
+      renderAdminIntroVideoSection();
+      showToast("🗑️ Đã gỡ Video Intro tùy chỉnh (dùng lại mặc định).", "info");
+    }
+
+    function previewIntroFromAdmin() {
+      closeScrapbookDrawer();
+      replayIntroBootScreen();
     }
 
     function toggleMobileDrawer(forceState) {
@@ -6894,7 +7422,7 @@ let currentTvChannelIndex = 0;
 
       const assignedMap = {};
       Object.values(desksDataMap).forEach(rec => {
-        if (rec && rec.desk_id && rec.desk_id !== "teacher-desk" && rec.member_name) {
+        if (rec && rec.desk_id && isSeatDeskId(rec.desk_id) && rec.member_name) {
           assignedMap[rec.member_name.trim().toLowerCase()] = getDeskLabel(rec.desk_id);
         }
       });
@@ -7680,11 +8208,24 @@ async function refreshAdminVisitLogs() {
       clone.querySelector("#introIdleView")?.classList.remove("hidden");
       clone.querySelector("#introPlaybackView")?.classList.add("hidden");
       clone.querySelector("#introSkipBtn")?.classList.add("hidden");
+      const muteBtn = clone.querySelector("#introMuteBtn");
+      if (muteBtn) {
+        muteBtn.classList.add("hidden");
+        muteBtn.textContent = "🔊 Tiếng: BẬT";
+      }
       const bootVid = clone.querySelector("#introBootVideo");
       if (bootVid) {
         bootVid.classList.add("hidden");
         bootVid.removeAttribute("src");
       }
+      const adminVidPreview = clone.querySelector("#adminIntroVideoPreview");
+      if (adminVidPreview) {
+        adminVidPreview.classList.add("hidden");
+        adminVidPreview.removeAttribute("src");
+      }
+      clone.querySelector("#adminIntroVideoProgressWrap")?.classList.add("hidden");
+      const adminVidBar = clone.querySelector("#adminIntroVideoProgressBar");
+      if (adminVidBar) adminVidBar.style.width = "0%";
       clone.querySelector("#introFallbackSlideshow")?.classList.add("hidden");
       const slideBox = clone.querySelector("#introFallbackSlideContent");
       if (slideBox) slideBox.innerHTML = "";
@@ -7698,7 +8239,7 @@ async function refreshAdminVisitLogs() {
       // Đóng Drawer và mọi Modal đang mở
       clone.querySelector("#scrapbookDrawer")?.classList.remove("active");
       clone.querySelector("#deskMemoryBackdrop")?.classList.remove("is-open");
-      clone.querySelector("#portalMistOverlay")?.classList.remove("is-active");
+      clone.querySelector("#portalMistOverlay")?.classList.remove("is-active", "is-clearing");
       clone.querySelector("#classroomSeatSearchResults")?.classList.add("hidden");
       clone.querySelectorAll(".polaroid-flip-inner.is-flipped").forEach(el => el.classList.remove("is-flipped"));
       clone.querySelectorAll(".is-mobile-spotlight").forEach(el => el.classList.remove("is-mobile-spotlight"));
@@ -7709,7 +8250,7 @@ async function refreshAdminVisitLogs() {
       // Đặt lại trạng thái Wall Portal ban đầu
       const mapSec = clone.querySelector("#section-map");
       if (mapSec) {
-        mapSec.classList.remove("mode-classroom", "is-flying");
+        mapSec.classList.remove("mode-classroom", "is-flying", "is-flying-to-classroom", "is-flying-to-wall");
         mapSec.classList.add("mode-wall");
       }
       const vp3D = clone.querySelector("#classroomViewport3D");
